@@ -1,11 +1,11 @@
 {
     "name": "bird-ntfy",
-    "version": "0.9.6+25112026",
+    "version": "0.9.7+25112026",
     "main": "index.js",
     "license": "MIT",
     "scripts": {
         "build": "tsc -p tsconfig.build.json",
-        "deploy": "docker compose up --build -d",
+        "deploy": "git pull && docker compose up --build -d",
         "docker:redis:cli": "docker exec -it bird-ntfy-redis-1 redis-cli",
         "test": "vitest",
         "test:coverage": "vitest --coverage"
