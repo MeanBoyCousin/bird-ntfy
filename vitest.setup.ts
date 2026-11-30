@@ -13,6 +13,16 @@ export const mockRedisClient = {
     destroy: vi.fn().mockReturnValue(undefined)
 }
 
+vi.mock('fs', async importOriginal => ({
+    ...(await importOriginal<typeof import('fs')>()),
+    mkdirSync: vi.fn()
+}))
+
+vi.mock('fs/promises', async importOriginal => ({
+    ...(await importOriginal<typeof import('fs/promises')>()),
+    appendFile: vi.fn().mockResolvedValue(undefined)
+}))
+
 vi.mock('redis', () => ({
     createClient: vi.fn(() => mockRedisClient)
 }))
@@ -22,4 +32,9 @@ beforeEach(() => {
     fetchMock.removeRoutes()
     fetchMock.clearHistory()
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.spyOn(process, 'exit').mockImplementation(code => code as never)
+})
+
+afterEach(() => {
+    vi.useRealTimers()
 })
