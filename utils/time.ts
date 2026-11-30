@@ -33,6 +33,8 @@ export const isDaylightHours = async () => {
     }
 }
 
+// True within the first 5 minutes of the hour, so */5 crons that are offset
+// (e.g. 2-59/5) still get exactly one run per hour.
 export const isTopOfHour = () => {
-    return dayjs().minute() === 0
+    return dayjs().minute() < 5
 }
