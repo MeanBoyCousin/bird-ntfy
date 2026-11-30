@@ -4,6 +4,10 @@ import { vi } from 'vitest'
 fetchMock.mockGlobal()
 manageFetchMockGlobally()
 
+vi.stubEnv('E_BIRD_API_KEY', 'test-e-bird-key')
+vi.stubEnv('LOG_DIR', '/test-logs')
+vi.stubEnv('TOPIC', 'test-topic')
+
 export const mockRedisClient = {
     on: vi.fn().mockReturnThis(),
     connect: vi.fn().mockResolvedValue(undefined),
