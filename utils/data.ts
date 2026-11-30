@@ -44,16 +44,18 @@ export const fetchHTML = async (url: string): Promise<[string, string]> => {
     }
 }
 
-export const fetchJSON = async <T = []>(url: string): Promise<T> => {
+export const fetchJSON = async <T>(url: string): Promise<T[]> => {
     try {
         const res = await fetch(url)
         assertOk(res, url)
 
-        return (await res.json()) as T
+        const data: unknown = await res.json()
+
+        return data as T[]
     } catch (error) {
         await logError('Failed to fetch', error)
 
-        return [] as T
+        return []
     }
 }
 
@@ -259,3 +261,4 @@ export const eBirdObservationEntryToBirdData = async (
         topic: ENV.TOPIC
     }
 }
+
