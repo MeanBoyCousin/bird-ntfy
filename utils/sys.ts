@@ -2,6 +2,7 @@ import dedent from 'dedent'
 import { readFileSync } from 'node:fs'
 
 import { ERROR_NTFY_TOPIC } from './constants'
+import { logErrorToFile } from './logging'
 import { sendNotification } from './ntfy'
 import { redis } from './redis'
 
@@ -13,6 +14,12 @@ export const getVersion = () => {
 
 export const logError = async (message: string, error: unknown) => {
     console.error(message, error)
+
+    try {
+        await logErrorToFile(message, error)
+    } catch (error) {
+        console.error('Failed to write error log', error)
+    }
 
     try {
         await sendNotification({
