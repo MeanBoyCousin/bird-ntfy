@@ -37,7 +37,7 @@ export const eBird = async (cronPattern: string, urls: string[]) => {
         }
 
         const json = (
-            await Promise.all(urls.map(fetchJSON<EBirdObservationEntry[]>))
+            await Promise.all(urls.map(fetchJSON<EBirdObservationEntry>))
         ).flat()
         const results = await Promise.all(
             json.map(entry => eBirdObservationEntryToBirdData(entry))
@@ -63,3 +63,4 @@ export const eBird = async (cronPattern: string, urls: string[]) => {
     process.on('SIGTERM', shutdown)
     process.on('SIGINT', shutdown)
 }
+
