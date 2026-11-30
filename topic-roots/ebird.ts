@@ -1,8 +1,8 @@
 import { Cron } from 'croner'
 import dayjs from 'dayjs'
-import { setTimeout as sleep } from 'node:timers/promises'
+import { setTimeout as sleep } from 'timers/promises'
 
-import { EBirdObservationEntry } from '../types'
+import type { EBirdObservationEntry } from '../types'
 import {
     eBirdObservationEntryToBirdData,
     fetchJSON,
@@ -49,8 +49,8 @@ export const eBird = async (cronPattern: string, urls: string[]) => {
                 `Found ${filtered.length} new sightings. Sending notifications...`
             )
 
-            for (let index = 0; index < filtered.length; index++) {
-                await sendBirdNotification(filtered[index])
+            for (const bird of filtered) {
+                await sendBirdNotification(bird)
                 await sleep(1_000)
             }
         } else {
@@ -63,4 +63,3 @@ export const eBird = async (cronPattern: string, urls: string[]) => {
     process.on('SIGTERM', shutdown)
     process.on('SIGINT', shutdown)
 }
-

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync } from 'fs'
 
 import { getVersion, shutdown } from '../utils/sys'
 import { mockRedisClient } from '../vitest.setup'

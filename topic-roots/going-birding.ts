@@ -1,6 +1,6 @@
 import { Cron } from 'croner'
 import dayjs from 'dayjs'
-import { setTimeout as sleep } from 'node:timers/promises'
+import { setTimeout as sleep } from 'timers/promises'
 
 import { fetchHTML, filterDataMap, parseHTML } from '../utils/data'
 import { ENV } from '../utils/env'
@@ -50,8 +50,8 @@ export const goingBirding = async (cronPattern: string, urls: string[]) => {
                 `Found ${filtered.length} new sightings. Sending notifications...`
             )
 
-            for (let index = 0; index < filtered.length; index++) {
-                await sendBirdNotification(filtered[index])
+            for (const bird of filtered) {
+                await sendBirdNotification(bird)
                 await sleep(1_000)
             }
         } else {

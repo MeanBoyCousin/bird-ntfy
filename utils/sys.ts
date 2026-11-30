@@ -1,5 +1,5 @@
 import dedent from 'dedent'
-import { readFileSync } from 'node:fs'
+import { readFileSync } from 'fs'
 
 import { ERROR_NTFY_TOPIC } from './constants'
 import { logErrorToFile } from './logging'

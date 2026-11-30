@@ -1,6 +1,6 @@
 import dedent from 'dedent'
 
-import { BirdData } from '../types'
+import type { BirdData } from '../types'
 import { redis } from './redis'
 import { logError } from './sys'
 
