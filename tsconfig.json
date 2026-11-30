@@ -20,6 +20,6 @@
         "skipLibCheck": true,
         "types": ["vitest/globals"]
     },
-    "include": ["**/*.ts"],
+    "include": ["**/*.ts", "vitest.config.mts"],
     "exclude": ["node_modules", "dist", "coverage", "sand.ts"]
 }

@@ -6,7 +6,7 @@ export default defineConfig({
             TZ: 'UTC'
         },
         coverage: {
-            exclude: ['tests/fixtures.ts']
+            exclude: ['__mock__/fixtures.ts']
         },
         globals: true,
         setupFiles: ['./vitest.setup.ts']
