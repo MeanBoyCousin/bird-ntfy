@@ -21,9 +21,20 @@ import { logError } from './sys'
 dayjs.extend(customParseFormat)
 dayjs.extend(isToday)
 
+const assertOk = (res: Response, url: string) => {
+    if (!res.ok) {
+        const { origin, pathname } = new URL(url)
+
+        throw new Error(
+            `HTTP ${res.status} ${res.statusText} for ${origin}${pathname}`
+        )
+    }
+}
+
 export const fetchHTML = async (url: string): Promise<[string, string]> => {
     try {
         const res = await fetch(url)
+        assertOk(res, url)
 
         return [url, await res.text()]
     } catch (error) {
@@ -36,6 +47,7 @@ export const fetchHTML = async (url: string): Promise<[string, string]> => {
 export const fetchJSON = async <T = []>(url: string): Promise<T> => {
     try {
         const res = await fetch(url)
+        assertOk(res, url)
 
         return (await res.json()) as T
     } catch (error) {
@@ -98,6 +110,8 @@ export const parseHTML = async ([url, html]: [string, string]) => {
                     console.log(`Fetching grid ref for site: "${siteUrl}"`)
 
                     const res = await fetch(siteUrl)
+                    assertOk(res, siteUrl)
+
                     const text = await res.text()
                     const siteGridRef = parse(text)
                         .getElementById('GridRefLink')
