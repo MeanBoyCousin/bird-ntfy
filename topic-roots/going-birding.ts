@@ -9,6 +9,8 @@ import { redis } from '../utils/redis'
 import { getVersion, shutdown } from '../utils/sys'
 import { isDaylightHours, isTopOfHour } from '../utils/time'
 
+const FETCH_DELAY_MS = 2_500
+
 export const goingBirding = async (cronPattern: string, urls: string[]) => {
     console.log(getVersion())
     console.log(`Topic: "${ENV.TOPIC}"`)
@@ -31,7 +33,13 @@ export const goingBirding = async (cronPattern: string, urls: string[]) => {
             }
         }
 
-        const html = await Promise.all(urls.map(fetchHTML))
+        // Fetch sequentially with a pause so we don't burst the site's
+        // rate limiting (it 403s when hit with many concurrent requests).
+        const html: Awaited<ReturnType<typeof fetchHTML>>[] = []
+        for (const url of urls) {
+            await sleep(FETCH_DELAY_MS)
+            html.push(await fetchHTML(url))
+        }
         const results = (
             await Promise.all(html.map(html => parseHTML(html)))
         ).flat()
