@@ -1,14 +1,15 @@
 {
+    "[javascript][typescript][json][jsonc]": {
+        "editor.defaultFormatter": "biomejs.biome"
+    },
     "cSpell.words": [
         "appendonly",
         "birdnews",
         "Blashford",
-        "buildx",
         "EXAT",
         "healthcheck",
         "mapbox",
         "ntfy",
-        "papaparse",
-        "pibuilder"
+        "papaparse"
     ]
 }
