@@ -1,0 +1,72 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
+    "files": {
+        "includes": ["**", "!**/*.md"]
+    },
+    "formatter": {
+        "indentStyle": "space",
+        "indentWidth": 4
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "single",
+            "semicolons": "asNeeded",
+            "trailingCommas": "none",
+            "arrowParentheses": "asNeeded"
+        }
+    },
+    "assist": {
+        "actions": {
+            "source": {
+                "organizeImports": {
+                    "level": "on",
+                    "options": {
+                        "groups": [":PACKAGE:", ":BLANK_LINE:", ":PATH:"]
+                    }
+                }
+            }
+        }
+    },
+    "linter": {
+        "rules": {
+            "preset": "recommended",
+            "complexity": {
+                "noUselessStringConcat": "error",
+                "useSimplifiedLogicExpression": "error"
+            },
+            "correctness": {
+                "noUndeclaredDependencies": "error"
+            },
+            "style": {
+                "noInferrableTypes": "error",
+                "noParameterAssign": "error",
+                "noUselessElse": "error",
+                "useCollapsedElseIf": "error",
+                "useConsistentArrayType": "error",
+                "useDefaultSwitchClause": "error",
+                "useForOf": "error",
+                "useNodejsImportProtocol": "off",
+                "useNumberNamespace": "error",
+                "useShorthandFunctionType": "error",
+                "useTemplate": "error"
+            },
+            "suspicious": {
+                "noEmptyBlockStatements": "error",
+                "noEvolvingTypes": "error"
+            },
+            "performance": {
+                "useDomNodeTextContent": "off"
+            }
+        }
+    },
+    "yaml": {
+        "formatter": {
+            "quoteStyle": "single"
+        }
+    }
+}
