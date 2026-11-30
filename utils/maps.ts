@@ -54,6 +54,8 @@ export const toGoogleMapsLink = async (
         )
     }
 
+    let mapsLink: string
+
     try {
         const resolution = 100_000 / 10 ** ((opts.gridRef.length - 2) / 2)
         const parsed = OsGridRef.parse(opts.gridRef)
@@ -74,13 +76,21 @@ export const toGoogleMapsLink = async (
             GOOGLE_MAPS_TILE_SIZE_PX
         )
 
-        const mapsLink = toCoordsLink(lat, lon, zoom)
-        await redis.setMapsLink(opts.gridRef, mapsLink)
-
-        return mapsLink
+        mapsLink = toCoordsLink(lat, lon, zoom)
     } catch (error) {
         await logError(`Failed to resolve grid ref "${opts.gridRef}"`, error)
 
         return toSearchLink(siteName)
     }
+
+    try {
+        await redis.setMapsLink(opts.gridRef, mapsLink)
+    } catch (error) {
+        await logError(
+            `Failed to cache maps link in Redis for grid ref "${opts.gridRef}"`,
+            error
+        )
+    }
+
+    return mapsLink
 }
