@@ -1,9 +1,9 @@
 import fetchMock from '@fetch-mock/vitest'
 
-import { HOME_SUNRISE_SUNSET_URL } from '../utils/constants'
-import { isDaylightHours, isTopOfHour } from '../utils/time'
-import { mockRedisClient } from '../vitest.setup'
-import { mockSunriseSunsetData } from './fixtures'
+import { mockSunriseSunsetData } from '../../__mock__/fixtures'
+import { mockRedisClient } from '../../vitest.setup'
+import { HOME_SUNRISE_SUNSET_URL } from '../constants'
+import { isDaylightHours, isTopOfHour } from '../time'
 
 const DAYLIGHT = 1792584000000
 const NIGHT = 1792609200000

@@ -1,6 +1,6 @@
-import { toGoogleMapsLink } from '../utils/maps'
-import { mockRedisClient } from '../vitest.setup'
-import { mockSites } from './fixtures'
+import { mockSites } from '../../__mock__/fixtures'
+import { mockRedisClient } from '../../vitest.setup'
+import { toGoogleMapsLink } from '../maps'
 
 describe('toGoogleMapsLink', () => {
     it('should return a valid URL when no gridRef is provided', async () => {

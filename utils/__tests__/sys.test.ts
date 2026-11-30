@@ -3,10 +3,10 @@ import { mkdirSync, readFileSync } from 'fs'
 import { appendFile } from 'fs/promises'
 import { join } from 'path'
 
-import { ERROR_NTFY_TOPIC } from '../utils/constants'
-import { ENV } from '../utils/env'
-import { getVersion, logError, shutdown } from '../utils/sys'
-import { mockRedisClient } from '../vitest.setup'
+import { mockRedisClient } from '../../vitest.setup'
+import { ERROR_NTFY_TOPIC } from '../constants'
+import { ENV } from '../env'
+import { getVersion, logError, shutdown } from '../sys'
 
 describe('getVersion', () => {
     it('should return a valid version string', () => {
