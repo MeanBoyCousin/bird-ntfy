@@ -5,7 +5,7 @@ import { isDaylightHours } from '../utils/time'
 import { mockRedisClient } from '../vitest.setup'
 import { mockSunriseSunsetData } from './fixtures'
 
-vi.spyOn(console, 'error').mockImplementation(() => {})
+vi.spyOn(console, 'error').mockImplementation(() => undefined)
 vi.spyOn(process, 'exit').mockImplementation(code => {
     return code as never
 })

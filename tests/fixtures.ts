@@ -1,4 +1,4 @@
-import { BirdData, SunriseSunsetResponse } from '../types'
+import type { BirdData, SunriseSunsetResponse } from '../types'
 
 export const mockBirdData: BirdData[] = [
     {
@@ -397,6 +397,7 @@ export const mockSites = [
 
 export const mockSunriseSunsetData: SunriseSunsetResponse = {
     civil_twilight_begin: '2026-10-21T06:12:03+00:00',
+    civil_twilight_end: '2026-10-21T17:26:43+00:00',
     first_light: '2026-10-21T04:54:52+00:00',
     last_light: '2026-10-21T18:43:54+00:00'
 }

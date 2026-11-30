@@ -1,17 +1,13 @@
 import dayjs from 'dayjs'
-import { createClient, RedisClientType, RedisDefaultModules } from 'redis'
+import { createClient } from 'redis'
 
 import type { BirdData } from '../types'
 import { DAYTIME_REDIS_KEYS } from './constants'
 
 class Redis {
-    client: RedisClientType<RedisDefaultModules, {}, {}, 3, {}>
-
-    constructor() {
-        this.client = createClient({
-            url: process.env.REDIS_URL || 'redis://localhost:6379'
-        }).on('error', err => console.log('Redis Client Error', err))
-    }
+    client = createClient({
+        url: process.env.REDIS_URL || 'redis://localhost:6379'
+    }).on('error', err => console.log('Redis Client Error', err))
 
     // 60 seconds * 60 minutes * 24 hours * 2 days
     private birdTTL = 60 * 60 * 24 * 2

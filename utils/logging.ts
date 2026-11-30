@@ -1,7 +1,7 @@
 import dayjs from 'dayjs'
-import { mkdirSync } from 'node:fs'
-import { appendFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { mkdirSync } from 'fs'
+import { appendFile } from 'fs/promises'
+import { join } from 'path'
 
 import type { ObservationLogEntry } from '../types'
 import { ENV } from './env'
@@ -18,17 +18,14 @@ export const logObservations = async (entries: ObservationLogEntry[]) => {
 
     mkdirSync(ENV.LOG_DIR, { recursive: true })
 
-    const lines =
-        entries
-            .map(entry =>
-                JSON.stringify({
-                    loggedAt: dayjs().format('YYYY-MM-DDTHH:mm:ss'),
-                    ...entry
-                })
-            )
-            .join('\n') + '\n'
+    const lines = entries.map(entry =>
+        JSON.stringify({
+            loggedAt: dayjs().format('YYYY-MM-DDTHH:mm:ss'),
+            ...entry
+        })
+    )
 
-    await appendFile(logPath('observations'), lines)
+    await appendFile(logPath('observations'), `${lines.join('\n')}\n`)
 }
 
 export const logErrorToFile = async (message: string, error: unknown) => {
@@ -41,5 +38,5 @@ export const logErrorToFile = async (message: string, error: unknown) => {
         error: error instanceof Error ? error.message : String(error)
     })
 
-    await appendFile(logPath('errors'), line + '\n')
+    await appendFile(logPath('errors'), `${line}\n`)
 }

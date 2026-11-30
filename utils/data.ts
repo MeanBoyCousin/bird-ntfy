@@ -1,8 +1,8 @@
 import dayjs from 'dayjs'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
 import isToday from 'dayjs/plugin/isToday'
+import { readFileSync } from 'fs'
 import { parse } from 'node-html-parser'
-import { readFileSync } from 'node:fs'
 import Papa from 'papaparse'
 
 import type {
@@ -65,33 +65,48 @@ export const parseHTML = async ([url, html]: [string, string]) => {
     const dataMap: BirdData[] = []
     const rows = parse(html).querySelector('tbody')?.childNodes
 
-    if (!rows || !rows.length) {
+    if (!rows?.length) {
         return dataMap
     }
 
     for (let index = 0; index < rows.length; index++) {
         if (index % 2) continue
 
-        const tableData = rows[index].childNodes
-        const extraTableData = rows[index + 1].childNodes
+        const [dateCell, speciesCell, siteCell, countCell, observerCell] =
+            rows[index]?.childNodes ?? []
+        const [timeCell, notesCell] = rows[index + 1]?.childNodes ?? []
 
-        const notes = extraTableData[1].text.trim()
+        if (
+            !(
+                dateCell &&
+                speciesCell &&
+                siteCell &&
+                countCell &&
+                observerCell &&
+                timeCell &&
+                notesCell
+            )
+        ) {
+            continue
+        }
+
+        const notes = notesCell.text.trim()
         const notesGridRef = notes.match(/\b[a-zA-Z]{2}\d{4,}\b/)?.[0]
 
-        const siteNode = parse(tableData[2].toString())
+        const siteNode = parse(siteCell.toString())
         const siteName = siteNode.innerText.trim()
         const sitePath = siteNode.querySelector('a')?.getAttribute('href')
         const siteId = sitePath?.match(/\d+/)?.[0]
 
         const birdData: BirdData = {
-            count: tableData[3].text.trim(),
-            date: tableData[0].text.trim(),
+            count: countCell.text.trim(),
+            date: dateCell.text.trim(),
             mapLink: await toGoogleMapsLink(siteName),
             notes,
-            observer: tableData[4].text.trim(),
+            observer: observerCell.text.trim(),
             siteName,
-            species: tableData[1].text.trim(),
-            time: extraTableData[0].text.trim(),
+            species: speciesCell.text.trim(),
+            time: timeCell.text.trim(),
             topic: ENV.TOPIC
         }
 
@@ -261,4 +276,3 @@ export const eBirdObservationEntryToBirdData = async (
         topic: ENV.TOPIC
     }
 }
-

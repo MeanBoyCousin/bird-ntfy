@@ -1,5 +1,5 @@
 import { config } from 'dotenv'
-import { join } from 'node:path'
+import { join } from 'path'
 
 config()
 

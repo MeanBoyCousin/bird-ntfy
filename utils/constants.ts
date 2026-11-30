@@ -25,7 +25,7 @@ export const HOME_SUNRISE_SUNSET_URL =
     'https://api.sunrise-sunset.org/v2?lat=51.226594&lng=-1.459751'
 
 export const GOOGLE_MAPS_ROOT = 'https://www.google.com/maps/'
-export const GOOGLE_MAPS_SEARCH = GOOGLE_MAPS_ROOT + 'search/?api=1&query='
+export const GOOGLE_MAPS_SEARCH = `${GOOGLE_MAPS_ROOT}search/?api=1&query=`
 export const GOOGLE_MAPS_TILE_SIZE_PX = 256
 export const GOOGLE_MAPS_MAX_ZOOM = 21
 export const VIEWPORT_PX = 640
