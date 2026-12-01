@@ -6,6 +6,7 @@ export default defineConfig({
             TZ: 'UTC'
         },
         coverage: {
+            include: ['**/*.ts'],
             exclude: ['__mock__/fixtures.ts']
         },
         globals: true,
