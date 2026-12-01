@@ -1,4 +1,4 @@
-// geodesy.d.ts — anywhere covered by your "include": ["**/*.ts"]
+// Types for geodesy, which ships none.
 declare module 'geodesy/osgridref.js' {
     export default class OsGridRef {
         easting: number
