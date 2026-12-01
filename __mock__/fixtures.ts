@@ -1,4 +1,8 @@
-import type { BirdData, SunriseSunsetResponse } from '../types'
+import type {
+    BirdData,
+    ObservationLogEntry,
+    SunriseSunsetResponse
+} from '../types'
 
 export const mockBirdData: BirdData[] = [
     {
@@ -372,6 +376,92 @@ export const mockBirdData: BirdData[] = [
         species: 'Chiffchaff',
         time: '',
         topic: 'test'
+    }
+]
+
+export const mockObservationLogEntries: ObservationLogEntry[] = [
+    {
+        decision: 'filtered',
+        reason: 'cached',
+        detail: 'goldeneye',
+        data: {
+            count: '2',
+            date: '21/10/26',
+            mapLink:
+                'https://www.google.com/maps/search/?api=1&query=50.87130887612731,-1.788197176595123',
+            notes: 'rh.',
+            observer: 'H Tern',
+            siteName: 'Blashford Lakes - Ibsley Water',
+            species: 'Goldeneye',
+            time: '19:05',
+            topic: 'test'
+        }
+    },
+    {
+        decision: 'filtered',
+        reason: 'private-location',
+        detail: 'Notes: "Female on garden feeder."',
+        data: {
+            count: '1',
+            date: '28/11/26',
+            mapLink:
+                'https://www.google.com/maps/search/?api=1&query=50.85178,-1.17914',
+            notes: 'Female on garden feeder.',
+            observer: 'F Rook',
+            siteName: 'Fareham',
+            species: 'Blackcap',
+            time: '07:05',
+            topic: 'test'
+        }
+    },
+    {
+        decision: 'filtered',
+        reason: 'private-location',
+        detail: 'Site: "Home, Romsey"',
+        data: {
+            count: '2',
+            date: '28/11/26',
+            mapLink:
+                'https://www.google.com/maps/search/?api=1&query=50.98912,-1.49964',
+            notes: '',
+            observer: 'F Rook',
+            siteName: 'Home, Romsey',
+            species: 'Brambling',
+            time: '07:00',
+            topic: 'test'
+        }
+    },
+    {
+        decision: 'filtered',
+        reason: 'life-list-match',
+        detail: 'Matched "chiffchaff" to "common chiffchaff"',
+        data: {
+            count: '1',
+            date: '21/10/26',
+            mapLink:
+                'https://www.google.com/maps/search/?api=1&query=51.08175246812347,-0.8592916261734277',
+            notes: '',
+            observer: 'L Linnet',
+            siteName: 'Woolmer Forest',
+            species: 'Chiffchaff',
+            time: '',
+            topic: 'test'
+        }
+    },
+    {
+        decision: 'passed',
+        data: {
+            count: '8',
+            date: '21/10/26',
+            mapLink:
+                'https://www.google.com/maps/search/?api=1&query=50.92511218954499,-1.7168137503700747',
+            notes: 'Regular here but more than usual today.',
+            observer: 'G H K Swift',
+            siteName: 'Ashley Walk',
+            species: 'Red Kite',
+            time: '11:00',
+            topic: 'test'
+        }
     }
 ]
 
