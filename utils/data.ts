@@ -25,9 +25,7 @@ const assertOk = (res: Response, url: string) => {
     if (!res.ok) {
         const { origin, pathname } = new URL(url)
 
-        throw new Error(
-            `HTTP ${res.status} ${res.statusText} for ${origin}${pathname}`
-        )
+        throw new Error(`HTTP ${res.status} for ${origin}${pathname}`)
     }
 }
 
