@@ -92,7 +92,7 @@ export const parseHTML = async ([url, html]: [string, string]) => {
         const notesGridRef = notes.match(/\b[a-zA-Z]{2}\d{4,}\b/)?.[0]
 
         const siteNode = parse(siteCell.toString())
-        const siteName = siteNode.innerText.trim()
+        const siteName = siteNode.text.trim()
         const sitePath = siteNode.querySelector('a')?.getAttribute('href')
         const siteId = sitePath?.match(/\d+/)?.[0]
 
