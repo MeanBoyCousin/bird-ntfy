@@ -14,7 +14,7 @@ import type {
 import { KNOWN_NAME_MATCH_MAP, LIFE_LIST_FILE } from './constants'
 import { ENV } from './env'
 import { logObservations } from './logging'
-import { toGoogleMapsLink } from './maps'
+import { gridRefToLatLon, toGoogleMapsLink } from './maps'
 import { redis } from './redis'
 import { logError } from './sys'
 
@@ -54,6 +54,17 @@ export const fetchJSON = async <T>(url: string): Promise<T[]> => {
         await logError('Failed to fetch', error)
 
         return []
+    }
+}
+
+const setCoords = (birdData: BirdData, gridRef: string) => {
+    try {
+        const { lat, lon } = gridRefToLatLon(gridRef)
+
+        birdData.lat = lat
+        birdData.lon = lon
+    } catch {
+        //
     }
 }
 
@@ -112,6 +123,7 @@ export const parseHTML = async ([url, html]: [string, string]) => {
             birdData.mapLink = await toGoogleMapsLink(siteName, {
                 gridRef: notesGridRef
             })
+            setCoords(birdData, notesGridRef)
         } else if (siteId) {
             const cachedGridRef = await redis.getGridRef(siteId)
 
@@ -119,6 +131,7 @@ export const parseHTML = async ([url, html]: [string, string]) => {
                 birdData.mapLink = await toGoogleMapsLink(siteName, {
                     gridRef: cachedGridRef
                 })
+                setCoords(birdData, cachedGridRef)
             } else {
                 try {
                     const siteUrl = url.split('birdnews')[0] + sitePath
@@ -136,6 +149,7 @@ export const parseHTML = async ([url, html]: [string, string]) => {
                         birdData.mapLink = await toGoogleMapsLink(siteName, {
                             gridRef: siteGridRef
                         })
+                        setCoords(birdData, siteGridRef)
                         await redis.setGridRef(siteId, siteGridRef)
                     }
                 } catch (error) {
@@ -271,6 +285,8 @@ export const eBirdObservationEntryToBirdData = async (
             lat: entry.lat,
             lon: entry.lng
         }),
+        lat: entry.lat,
+        lon: entry.lng,
         topic: ENV.TOPIC
     }
 }

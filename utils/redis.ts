@@ -27,6 +27,10 @@ class Redis {
         return `maps_link:${gridRef}`
     }
 
+    private buildDriveKey(lat: number, lon: number) {
+        return `drive:${lat.toFixed(3)},${lon.toFixed(3)}`
+    }
+
     private buildTimeKey(time: string) {
         return `time:${time}`
     }
@@ -67,6 +71,16 @@ class Redis {
 
     async setMapsLink(gridRef: string, mapsLink: string) {
         await this.client.set(this.buildMapsLinkKey(gridRef), mapsLink)
+    }
+
+    async getDriveMinutes(lat: number, lon: number) {
+        const value = await this.client.get(this.buildDriveKey(lat, lon))
+
+        return value === null ? null : Number(value)
+    }
+
+    async setDriveMinutes(lat: number, lon: number, minutes: number) {
+        await this.client.set(this.buildDriveKey(lat, lon), String(minutes))
     }
 
     async getSunriseSunset(): Promise<[string | null, string | null]> {

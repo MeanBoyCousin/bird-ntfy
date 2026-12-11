@@ -2,6 +2,7 @@ import dedent from 'dedent'
 
 import type { BirdData } from '../types'
 import { redis } from './redis'
+import { driveMinutes, formatDriveTime } from './routing'
 import { logError } from './sys'
 
 interface NtfyBodyInit {
@@ -29,9 +30,14 @@ export const sendNotification = async (
 export const sendBirdNotification = async (data: BirdData) => {
     const dateTime = data.time ? `${data.date} | ${data.time}` : `${data.date}`
     const isRare = data.topic === 'rare-birding'
+    const minutes =
+        data.lat !== undefined && data.lon !== undefined
+            ? await driveMinutes(data.lat, data.lon)
+            : undefined
+    const drive = minutes === undefined ? '' : ` (${formatDriveTime(minutes)})`
     let message = `
         ${isRare ? `${dateTime} | RARE` : dateTime}
-        ${data.count} seen at ${data.siteName}.
+        ${data.count} seen at ${data.siteName}${drive}.
         `
 
     if (data.notes) {

@@ -21,8 +21,13 @@ export const GOING_BIRDING_RARE_URLS = [
 ].map(url => `${url}?date_search=1&status_id=2`)
 // date_search=8&status_id=2&date=2026-9-29 <-- Useful for testing.
 
-export const HOME_SUNRISE_SUNSET_URL =
-    'https://api.sunrise-sunset.org/v2?lat=51.224&lng=-1.460'
+// Approximate location only. It's sent to third-party APIs, so keep it imprecise.
+export const HOME = { lat: 51.224, lon: -1.46 }
+
+export const HOME_SUNRISE_SUNSET_URL = `https://api.sunrise-sunset.org/v2?lat=${HOME.lat}&lng=${HOME.lon}`
+
+export const OSRM_ROUTE_URL = 'https://router.project-osrm.org/route/v1/driving'
+export const OSRM_TIMEOUT_MS = 3_000
 
 export const GOOGLE_MAPS_ROOT = 'https://www.google.com/maps/'
 export const GOOGLE_MAPS_SEARCH = `${GOOGLE_MAPS_ROOT}search/?api=1&query=`

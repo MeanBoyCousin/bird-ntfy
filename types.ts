@@ -8,6 +8,8 @@ export interface BirdData {
     time: string
     notes: string
     mapLink: string
+    lat?: number
+    lon?: number
     topic: string
 }
 
