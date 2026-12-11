@@ -11,6 +11,29 @@ import {
 import { redis } from './redis'
 import { logError } from './sys'
 
+export const gridRefToLatLon = (gridRef: string) => {
+    const resolution = 100_000 / 10 ** ((gridRef.length - 2) / 2)
+    const parsed = OsGridRef.parse(gridRef)
+    const sw = parsed.toLatLon()
+    const ne = new OsGridRef(
+        parsed.easting + resolution,
+        parsed.northing + resolution
+    ).toLatLon()
+
+    const {
+        center: [lon, lat],
+        zoom
+    } = viewport(
+        [sw.lon, sw.lat, ne.lon, ne.lat],
+        [VIEWPORT_PX, VIEWPORT_PX],
+        0,
+        GOOGLE_MAPS_MAX_ZOOM,
+        GOOGLE_MAPS_TILE_SIZE_PX
+    )
+
+    return { lat, lon, zoom }
+}
+
 const toCoordsLink = (lat: number, lon: number, zoom?: number) => {
     let url = `${GOOGLE_MAPS_ROOT}place/${lat},${lon}/@${lat},${lon}`
 
@@ -57,24 +80,7 @@ export const toGoogleMapsLink = async (
     let mapsLink: string
 
     try {
-        const resolution = 100_000 / 10 ** ((opts.gridRef.length - 2) / 2)
-        const parsed = OsGridRef.parse(opts.gridRef)
-        const sw = parsed.toLatLon()
-        const ne = new OsGridRef(
-            parsed.easting + resolution,
-            parsed.northing + resolution
-        ).toLatLon()
-
-        const {
-            center: [lon, lat],
-            zoom
-        } = viewport(
-            [sw.lon, sw.lat, ne.lon, ne.lat],
-            [VIEWPORT_PX, VIEWPORT_PX],
-            0,
-            GOOGLE_MAPS_MAX_ZOOM,
-            GOOGLE_MAPS_TILE_SIZE_PX
-        )
+        const { lat, lon, zoom } = gridRefToLatLon(opts.gridRef)
 
         mapsLink = toCoordsLink(lat, lon, zoom)
     } catch (error) {

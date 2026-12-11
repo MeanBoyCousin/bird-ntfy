@@ -1,6 +1,6 @@
 import { mockSites } from '../../__mock__/fixtures'
 import { mockRedisClient } from '../../vitest.setup'
-import { toGoogleMapsLink } from '../maps'
+import { gridRefToLatLon, toGoogleMapsLink } from '../maps'
 
 describe('toGoogleMapsLink', () => {
     it('should return a valid URL when no gridRef is provided', async () => {
@@ -168,5 +168,24 @@ describe('toGoogleMapsLink', () => {
             expect.any(Error)
         )
         expect(mockRedisClient.set).not.toHaveBeenCalled()
+    })
+})
+
+describe('gridRefToLatLon', () => {
+    it('should return the centre and zoom of the grid square', () => {
+        expect(gridRefToLatLon(mockSites[0].gridRef)).toEqual({
+            lat: 51.56014266748861,
+            lon: -1.0636792704463005,
+            zoom: 12
+        })
+        expect(gridRefToLatLon(mockSites[2].gridRef)).toEqual({
+            lat: 50.72546822549272,
+            lon: -1.5671352669596672,
+            zoom: 19
+        })
+    })
+
+    it('should throw on an invalid grid ref', () => {
+        expect(() => gridRefToLatLon('null')).toThrow()
     })
 })
