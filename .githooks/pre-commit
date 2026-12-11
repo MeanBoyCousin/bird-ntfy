@@ -1,0 +1,28 @@
+#!/bin/sh
+# One-time setup per clone: git config core.hooksPath .githooks
+#
+# If the life list is staged, trim it to the columns the app reads
+# (a pasted full eBird export is fine) and re-stage the trimmed file.
+FILE=ebird_world_life_list.csv
+
+git diff --cached --name-only | grep -qx "$FILE" || exit 0
+
+node - "$FILE" <<'JS' && git add "$FILE"
+const fs = require('fs')
+const Papa = require('papaparse')
+
+const file = process.argv[2]
+const columns = ['Common Name', 'Scientific Name']
+const { data, meta } = Papa.parse(fs.readFileSync(file, 'utf8'), {
+    header: true,
+    skipEmptyLines: true
+})
+const missing = columns.filter(column => !meta.fields.includes(column))
+
+if (missing.length) {
+    console.error(`${file}: missing columns: ${missing.join(', ')}`)
+    process.exit(1)
+}
+
+fs.writeFileSync(file, `${Papa.unparse(data, { columns, newline: '\n' })}\n`)
+JS

@@ -9,6 +9,7 @@
         "docker:redis:cli": "docker exec -it bird-ntfy-redis-1 redis-cli",
         "lint": "biome check --error-on-warnings .",
         "lint:fix": "biome check --write .",
+        "postinstall": "git config core.hooksPath .githooks || exit 0",
         "test": "vitest",
         "test:coverage": "vitest --coverage",
         "typecheck": "tsc --noEmit"
