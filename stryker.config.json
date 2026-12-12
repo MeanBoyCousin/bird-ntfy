@@ -1,0 +1,15 @@
+{
+    "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+    "testRunner": "vitest",
+    "mutate": ["utils/*.ts", "!utils/constants.ts"],
+    "ignoreStatic": true,
+    "ignorePatterns": [
+        ".env",
+        "coverage",
+        "dist",
+        "logs",
+        "reports",
+        "sand.ts"
+    ],
+    "reporters": ["clear-text", "progress", "html"]
+}

@@ -11,3 +11,5 @@ TODO.MD
 THOUGHTS.MD
 logs
 CLAUDE.local.md
+.stryker-tmp
+reports

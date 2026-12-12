@@ -1,6 +1,4 @@
 import dayjs from 'dayjs'
-import customParseFormat from 'dayjs/plugin/customParseFormat'
-import isToday from 'dayjs/plugin/isToday'
 import { readFileSync } from 'fs'
 import { parse } from 'node-html-parser'
 import Papa from 'papaparse'
@@ -17,9 +15,6 @@ import { logObservations } from './logging'
 import { gridRefToLatLon, toGoogleMapsLink } from './maps'
 import { redis } from './redis'
 import { logError } from './sys'
-
-dayjs.extend(customParseFormat)
-dayjs.extend(isToday)
 
 const assertOk = (res: Response, url: string) => {
     if (!res.ok) {
@@ -176,12 +171,10 @@ export const filterDataMap = async (dataMap: BirdData[]) => {
             skipEmptyLines: true
         }
     )
-    const birdsToIgnore = data
-        .map(row => ({
-            common: row['Common Name'].trim().toLowerCase(),
-            scientific: row['Scientific Name'].trim().toLowerCase()
-        }))
-        .filter(Boolean)
+    const birdsToIgnore = data.map(row => ({
+        common: row['Common Name'].trim().toLowerCase(),
+        scientific: row['Scientific Name'].trim().toLowerCase()
+    }))
 
     const filteredResults: BirdData[] = []
     const logEntries: ObservationLogEntry[] = []

@@ -1,6 +1,6 @@
 {
     "name": "bird-ntfy",
-    "version": "0.11.1+26112026",
+    "version": "0.11.2+26112026",
     "main": "index.js",
     "license": "MIT",
     "scripts": {
@@ -12,6 +12,7 @@
         "postinstall": "git config core.hooksPath .githooks || exit 0",
         "test": "vitest",
         "test:coverage": "vitest --coverage",
+        "test:mutation": "stryker run",
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
@@ -28,6 +29,8 @@
     "devDependencies": {
         "@biomejs/biome": "2.6.9",
         "@fetch-mock/vitest": "^0.2.18",
+        "@stryker-mutator/core": "^10.1.1",
+        "@stryker-mutator/vitest-runner": "^10.1.1",
         "@types/geodesy": "^2.4.0",
         "@types/mapbox__geo-viewport": "^0.5.3",
         "@types/node": "^26.6.4",

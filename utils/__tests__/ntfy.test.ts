@@ -20,6 +20,27 @@ const sentMessage = () => {
 }
 
 describe('sendBirdNotification', () => {
+    it('should send a normal priority notification linking to Maps', async () => {
+        await sendBirdNotification(bird)
+
+        const options = fetchMock.callHistory.lastCall()?.options
+
+        expect(options?.headers).toMatchObject({
+            'content-type': 'application/json',
+            priority: '3'
+        })
+        expect(JSON.parse(String(options?.body))).toMatchObject({
+            actions: [
+                { action: 'view', label: 'Open in Maps', url: bird.mapLink }
+            ],
+            click: bird.mapLink,
+            title: `${bird.species} spotted!`,
+            topic: bird.topic
+        })
+        expect(sentMessage()).toContain(`${bird.date} | ${bird.time}`)
+        expect(sentMessage()).not.toContain('RARE')
+    })
+
     it('should append the drive time when coordinates exist', async () => {
         fetchMock.get('begin:https://router.project-osrm.org', {
             code: 'Ok',

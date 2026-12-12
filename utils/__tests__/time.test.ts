@@ -26,25 +26,49 @@ describe('isDaylightHours', () => {
         }
     )
 
-    it('should return false if Redis throws', async () => {
-        mockRedisClient.get.mockRejectedValueOnce('error')
+    it.each([
+        ['sunrise', '2026-10-21T06:12:03+00:00', null],
+        ['sunset', null, '2026-10-21T18:43:54+00:00']
+    ])('should fetch if only %s is cached', async (_, sunrise, sunset) => {
+        vi.setSystemTime(DAYLIGHT)
+        mockRedisClient.get
+            .mockResolvedValueOnce(sunrise)
+            .mockResolvedValueOnce(sunset)
+        fetchMock.getOnce(HOME_SUNRISE_SUNSET_URL, mockSunriseSunsetData)
 
-        expect(await isDaylightHours()).toBe(false)
+        expect(await isDaylightHours()).toBe(true)
+        expect(fetchMock.callHistory.calls()).toHaveLength(1)
     })
 
-    it('should return false if fetch fails', async () => {
-        fetchMock.getOnce(HOME_SUNRISE_SUNSET_URL, 500)
-
-        expect(await isDaylightHours()).toBe(false)
-    })
-
-    it('should return false if fetch throws', async () => {
+    it('should return false without caching on an HTTP error', async () => {
+        // A valid body, so only the status can cause the rejection.
         fetchMock.getOnce(HOME_SUNRISE_SUNSET_URL, {
-            throws: new Error('Timed out!')
+            status: 500,
+            body: mockSunriseSunsetData
         })
+        vi.setSystemTime(DAYLIGHT)
 
         expect(await isDaylightHours()).toBe(false)
+        expect(mockRedisClient.set).not.toHaveBeenCalled()
     })
+
+    it.each(['Redis', 'fetch'])(
+        'should log and return false if %s throws',
+        async source => {
+            const error = new Error(`${source} down`)
+            if (source === 'Redis') {
+                mockRedisClient.get.mockRejectedValueOnce(error)
+            } else {
+                fetchMock.getOnce(HOME_SUNRISE_SUNSET_URL, { throws: error })
+            }
+
+            expect(await isDaylightHours()).toBe(false)
+            expect(console.error).toHaveBeenCalledWith(
+                'Failed to fetch daytime data',
+                error
+            )
+        }
+    )
 
     it.each(daylightCases)(
         'should cache the times and return $expected if fetch succeeds and is $label',

@@ -44,4 +44,12 @@ describe('logErrorToFile', () => {
         )
         expect(vi.mocked(appendFile).mock.calls[0]?.[1]).toMatchSnapshot()
     })
+
+    it('should stringify a thrown value that is not an Error', async () => {
+        await logErrorToFile('test error', 'plain string')
+
+        expect(
+            JSON.parse(String(vi.mocked(appendFile).mock.calls[0]?.[1]))
+        ).toMatchObject({ error: 'plain string' })
+    })
 })

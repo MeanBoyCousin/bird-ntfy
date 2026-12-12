@@ -1,3 +1,5 @@
+import { mockBirdData } from '../../__mock__/fixtures'
+import type { BirdData } from '../../types'
 import { mockRedisClient } from '../../vitest.setup'
 import type * as RedisModule from '../redis'
 
@@ -34,4 +36,17 @@ describe('redis', () => {
 
         expect(mockRedisClient.connect).toHaveBeenCalled()
     })
+
+    it.each(['setBird', 'shouldLog'] as const)(
+        'should expire %s keys after 2 days',
+        async method => {
+            await (await load())[method](mockBirdData[0] as BirdData)
+
+            expect(mockRedisClient.set).toHaveBeenCalledWith(
+                expect.any(String),
+                expect.any(String),
+                { expiration: { type: 'EX', value: 172_800 } }
+            )
+        }
+    )
 })

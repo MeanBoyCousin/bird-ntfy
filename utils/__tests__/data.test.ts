@@ -113,6 +113,53 @@ describe('parseHTML', () => {
         expect(await parseRows(`${first}</tr>`)).toEqual([])
     })
 
+    const cells = (count: number) => '<td>07:00</td>'.repeat(count)
+
+    it.each([
+        [0, 2],
+        [1, 2],
+        [2, 2],
+        [3, 2],
+        [4, 2],
+        [5, 0],
+        [5, 1]
+    ])('should skip a row with %i cells and %i notes cells', async (a, b) => {
+        const html = `<tr>${cells(a)}</tr><tr>${cells(b)}</tr>`
+
+        expect(await parseRows(html)).toEqual([])
+    })
+
+    it('should trim whitespace from every cell', async () => {
+        const pad = (values: string[]) =>
+            `<tr>${values.map(value => `<td> ${value} </td>`).join('')}</tr>`
+
+        const birds = await parseRows(
+            pad(['28/11/26', 'Smew', 'Test Site', '1', 'A Lark']),
+            pad(['07:00', 'Drake.'])
+        )
+
+        expect(birds).toMatchObject([
+            {
+                date: '28/11/26',
+                species: 'Smew',
+                siteName: 'Test Site',
+                count: '1',
+                observer: 'A Lark',
+                time: '07:00',
+                notes: 'Drake.'
+            }
+        ])
+    })
+
+    it.each(['', 'site.aspx'])(
+        'should not look up a site without an id (link %j)',
+        async href => {
+            expect(await parseRows(row({ href }))).toHaveLength(1)
+            expect(mockRedisClient.get).not.toHaveBeenCalled()
+            expect(fetchMock.callHistory.calls()).toHaveLength(0)
+        }
+    )
+
     it('should prefer a grid ref found in the notes', async () => {
         const [bird] = await parseRows(
             row({ notes: 'At SU4904.', href: 'site.aspx?site_id=1' })
@@ -133,9 +180,10 @@ describe('parseHTML', () => {
     it('should use a cached grid ref for the site', async () => {
         mockRedisClient.get.mockImplementationOnce(async () => 'SU4904')
 
-        const [bird] = await parseRows(row({ href: 'site.aspx?site_id=1' }))
+        const [bird] = await parseRows(row({ href: 'site.aspx?site_id=12' }))
 
-        expect(mockRedisClient.get).toHaveBeenCalledWith('site:1')
+        expect(mockRedisClient.get).toHaveBeenCalledWith('site:12')
+        expect(bird?.mapLink).toContain('/maps/place/')
         expect(bird?.lat).toBeDefined()
         expect(fetchMock.callHistory.calls(SITE_URL)).toHaveLength(0)
     })
@@ -149,6 +197,7 @@ describe('parseHTML', () => {
             'https://example.com/hants/site.aspx?site_id=1'
         )
         expect(mockRedisClient.set).toHaveBeenCalledWith('site:1', 'SU4904')
+        expect(bird?.mapLink).toContain('/maps/place/')
         expect(bird?.lat).toBeDefined()
     })
 
@@ -159,6 +208,7 @@ describe('parseHTML', () => {
 
         expect(bird?.mapLink).toContain('/maps/search/')
         expect(mockRedisClient.set).not.toHaveBeenCalled()
+        expect(console.error).not.toHaveBeenCalled()
     })
 
     it('should keep the bird and log if the site page fails', async () => {
@@ -206,17 +256,20 @@ describe('filterDataMap', () => {
         [
             'garden notes',
             { notes: 'In my garden' },
-            { reason: 'private-location' }
+            { reason: 'private-location', detail: 'Notes: "In my garden"' }
         ],
         [
             'home site',
             { siteName: 'Home, Romsey' },
-            { reason: 'private-location' }
+            { reason: 'private-location', detail: 'Site: "Home, Romsey"' }
         ],
         [
             'partial life list name',
             { species: 'Chiffchaff' },
-            { reason: 'life-list-match' }
+            {
+                reason: 'life-list-match',
+                detail: 'Matched "chiffchaff" to "common chiffchaff"'
+            }
         ],
         [
             'known name alias',
@@ -238,6 +291,22 @@ describe('filterDataMap', () => {
         expect(appendFile).not.toHaveBeenCalled()
     })
 
+    it('should ignore whitespace around names', async () => {
+        vi.mocked(readFileSync).mockReturnValue(
+            'Common Name,Scientific Name\n" Smew "," Mergellus albellus "\n'
+        )
+
+        expect(
+            await filterDataMap([
+                bird({ species: ' Smew ' }),
+                bird({
+                    species: 'Other',
+                    speciesScientific: ' Mergellus albellus '
+                })
+            ])
+        ).toEqual([])
+    })
+
     it('should pass and log a new species', async () => {
         const data = bird()
 
@@ -251,7 +320,9 @@ describe('filterDataMap', () => {
         )
 
         expect(await filterDataMap([bird()])).toEqual([])
-        expect(logged()).toMatchObject([{ reason: 'cached' }])
+        expect(logged()).toMatchObject([
+            { decision: 'filtered', reason: 'cached', detail: 'smew' }
+        ])
     })
 
     it('should not log anything already logged', async () => {

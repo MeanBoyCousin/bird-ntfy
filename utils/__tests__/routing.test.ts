@@ -43,45 +43,71 @@ describe('driveMinutes', () => {
         expect(fetchMock.callHistory.calls()).toHaveLength(0)
     })
 
-    it('should still fetch if reading Redis throws', async () => {
-        mockRedisClient.get.mockRejectedValueOnce(new Error('Redis down'))
+    it('should log and still fetch if reading Redis throws', async () => {
+        const error = new Error('Redis down')
+        mockRedisClient.get.mockRejectedValueOnce(error)
         fetchMock.get(ROUTE_URL, {
             code: 'Ok',
             routes: [{ duration: 600 }]
         })
 
         expect(await driveMinutes(50.8, -1.2)).toBe(10)
-    })
-
-    it('should still return the time if writing to Redis throws', async () => {
-        mockRedisClient.set.mockRejectedValueOnce(new Error('Redis down'))
-        fetchMock.get(ROUTE_URL, {
-            code: 'Ok',
-            routes: [{ duration: 600 }]
-        })
-
-        expect(await driveMinutes(50.8, -1.2)).toBe(10)
-    })
-
-    it('should return undefined and not cache on an HTTP error', async () => {
-        fetchMock.get(ROUTE_URL, 500)
-
-        expect(await driveMinutes(50.8, -1.2)).toBeUndefined()
-        expect(mockRedisClient.set).not.toHaveBeenCalledWith(
-            expect.stringContaining('drive:'),
-            expect.anything()
+        expect(console.error).toHaveBeenCalledWith(
+            'Failed to get drive time from Redis',
+            error
         )
     })
 
-    it('should return undefined if OSRM finds no route', async () => {
-        fetchMock.get(ROUTE_URL, { code: 'NoRoute', routes: [] })
+    it('should log and return the time if writing to Redis throws', async () => {
+        const error = new Error('Redis down')
+        mockRedisClient.set.mockRejectedValueOnce(error)
+        fetchMock.get(ROUTE_URL, {
+            code: 'Ok',
+            routes: [{ duration: 600 }]
+        })
 
-        expect(await driveMinutes(50.8, -1.2)).toBeUndefined()
+        expect(await driveMinutes(50.8, -1.2)).toBe(10)
+        expect(console.error).toHaveBeenCalledWith(
+            'Failed to cache drive time in Redis',
+            error
+        )
     })
 
-    it('should return undefined if the request fails', async () => {
-        fetchMock.get(ROUTE_URL, { throws: new Error('timeout') })
+    it('should give the request a timeout', async () => {
+        fetchMock.get(ROUTE_URL, 500)
+
+        await driveMinutes(50.8, -1.2)
+
+        expect(
+            fetchMock.callHistory.lastCall(ROUTE_URL)?.options.signal
+        ).toBeInstanceOf(AbortSignal)
+    })
+
+    it('should ignore a cached value that is not a number', async () => {
+        mockRedisClient.get.mockResolvedValueOnce('nonsense')
+        fetchMock.get(ROUTE_URL, { code: 'Ok', routes: [{ duration: 600 }] })
+
+        expect(await driveMinutes(50.8, -1.2)).toBe(10)
+    })
+
+    it.each([
+        ['an HTTP error', 500, 'HTTP 500 for router.project-osrm.org'],
+        [
+            'an error code',
+            { code: 'NoRoute', routes: [{ duration: 600 }] },
+            'OSRM returned code "NoRoute"'
+        ],
+        ['no routes', { code: 'Ok', routes: [] }, 'OSRM returned code "Ok"'],
+        ['a missing route list', { code: 'Ok' }, 'OSRM returned code "Ok"'],
+        ['a failed request', { throws: new Error('timeout') }, 'timeout']
+    ])('should log and not cache %s', async (_, response, message) => {
+        fetchMock.get(ROUTE_URL, response)
 
         expect(await driveMinutes(50.8, -1.2)).toBeUndefined()
+        expect(console.error).toHaveBeenCalledWith(
+            'Failed to fetch drive time',
+            new Error(message)
+        )
+        expect(mockRedisClient.set).not.toHaveBeenCalled()
     })
 })

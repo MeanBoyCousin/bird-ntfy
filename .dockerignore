@@ -14,3 +14,5 @@ coverage
 *.tar
 *.MD
 logs
+.stryker-tmp
+reports

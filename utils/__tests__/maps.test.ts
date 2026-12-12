@@ -73,17 +73,17 @@ describe('toGoogleMapsLink', () => {
         )
     })
 
-    it('should return a valid URL if Redis has a cached value', async () => {
-        mockRedisClient.get.mockResolvedValueOnce(
-            'https://www.google.com/maps/place/51.56014266748861,-1.0636792704463005/@51.56014266748861,-1.0636792704463005,12z'
-        )
+    it('should return the cached link if Redis has one', async () => {
+        // Deliberately not what the grid ref would resolve to.
+        mockRedisClient.get.mockResolvedValueOnce('https://example.com/cached')
 
         expect(
             await toGoogleMapsLink(mockSites[0].siteName, {
                 gridRef: mockSites[0].gridRef
             })
-        ).toBe(
-            'https://www.google.com/maps/place/51.56014266748861,-1.0636792704463005/@51.56014266748861,-1.0636792704463005,12z'
+        ).toBe('https://example.com/cached')
+        expect(mockRedisClient.get).toHaveBeenCalledWith(
+            `maps_link:${mockSites[0].gridRef}`
         )
     })
 
