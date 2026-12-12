@@ -49,7 +49,6 @@ describe('fetchHTML', () => {
 
     it('should return an empty body and log on an HTTP error', async () => {
         fetchMock.get(NEWS_URL, 403)
-        fetchMock.post('begin:https://ntfy.sh', 200)
 
         expect(await fetchHTML(NEWS_URL)).toEqual([NEWS_URL, ''])
         expect(console.error).toHaveBeenCalledWith(
@@ -70,7 +69,6 @@ describe('fetchJSON', () => {
 
     it('should return an empty list without leaking the query string', async () => {
         fetchMock.get(url, 500)
-        fetchMock.post('begin:https://ntfy.sh', 200)
 
         expect(await fetchJSON(url)).toEqual([])
         expect(console.error).toHaveBeenCalledWith(
@@ -81,11 +79,6 @@ describe('fetchJSON', () => {
 })
 
 describe('parseHTML', () => {
-    beforeEach(() => {
-        vi.spyOn(console, 'log').mockImplementation(() => undefined)
-        fetchMock.post('begin:https://ntfy.sh', 200)
-    })
-
     it.each(['', '<p>no table</p>', '<table><tbody></tbody></table>'])(
         'should return nothing for %j',
         async html => {
@@ -275,10 +268,6 @@ describe('filterDataMap', () => {
 
         expect(await filterDataMap(birds)).toEqual([birds.at(-1)])
         expect(appendFile).not.toHaveBeenCalled()
-    })
-
-    afterEach(() => {
-        mockRedisClient.exists.mockImplementation(async () => 0)
     })
 })
 

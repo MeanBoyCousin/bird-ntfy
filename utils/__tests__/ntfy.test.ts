@@ -20,10 +20,6 @@ const sentMessage = () => {
 }
 
 describe('sendBirdNotification', () => {
-    beforeEach(() => {
-        fetchMock.post('begin:https://ntfy.sh', 200)
-    })
-
     it('should append the drive time when coordinates exist', async () => {
         fetchMock.get('begin:https://router.project-osrm.org', {
             code: 'Ok',

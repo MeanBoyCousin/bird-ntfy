@@ -25,8 +25,6 @@ describe('logError', () => {
     })
 
     it('should log to console, file and ntfy', async () => {
-        fetchMock.postOnce(NTFY_URL, 200)
-
         await logError('Fetch failed', error)
 
         expect(console.error).toHaveBeenCalledWith('Fetch failed', error)
@@ -55,8 +53,6 @@ describe('logError', () => {
     it('should still send a notification if writing the log file fails', async () => {
         const fileError = new Error('EACCES')
         vi.mocked(appendFile).mockRejectedValueOnce(fileError)
-        fetchMock.postOnce(NTFY_URL, 200)
-
         await logError('Fetch failed', error)
 
         expect(console.error).toHaveBeenCalledWith(
@@ -68,6 +64,7 @@ describe('logError', () => {
 
     it('should not throw if sending the notification fails', async () => {
         const ntfyError = new Error('Network down')
+        fetchMock.removeRoutes()
         fetchMock.postOnce(NTFY_URL, { throws: ntfyError })
 
         await expect(logError('Fetch failed', error)).resolves.toBeUndefined()

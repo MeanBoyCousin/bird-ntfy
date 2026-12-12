@@ -5,12 +5,11 @@ import { join } from 'path'
 import { mockObservationLogEntries } from '../../__mock__/fixtures'
 import { logErrorToFile, logObservations } from '../logging'
 
-describe('logObservations', () => {
-    beforeEach(() => {
-        vi.useFakeTimers()
-        vi.setSystemTime(new Date('2026-11-30T09:15:00Z'))
-    })
+beforeEach(() => {
+    vi.setSystemTime(new Date('2026-11-30T09:15:00Z'))
+})
 
+describe('logObservations', () => {
     it('should do nothing if entries is an empty list', async () => {
         await logObservations([])
 
@@ -33,11 +32,6 @@ describe('logObservations', () => {
 })
 
 describe('logErrorToFile', () => {
-    beforeEach(() => {
-        vi.useFakeTimers()
-        vi.setSystemTime(new Date('2026-11-30T09:15:00Z'))
-    })
-
     it('should mkdir and append log lines for an error', async () => {
         await logErrorToFile('test error', new Error('Something went wrong'))
 

@@ -6,10 +6,6 @@ import type * as EnvModule from '../env'
 vi.mock('dotenv', () => ({ config: vi.fn() }))
 
 describe('ENV', () => {
-    afterEach(() => {
-        vi.unstubAllEnvs()
-    })
-
     it('should fall back to defaults', async () => {
         vi.stubEnv('LOG_DIR', undefined)
         vi.stubEnv('TOPIC', undefined)

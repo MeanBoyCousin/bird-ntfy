@@ -15,7 +15,6 @@ vi.mock('croner', () => ({
         }
     }
 }))
-vi.mock('timers/promises', () => ({ setTimeout: vi.fn() }))
 
 const NTFY_URL = 'https://ntfy.sh'
 
@@ -38,9 +37,7 @@ const client = redis.client as unknown as { isOpen: boolean }
 
 describe('startService', () => {
     beforeEach(() => {
-        vi.useFakeTimers({ toFake: ['Date'] })
         vi.setSystemTime(new Date('2026-11-30T12:30:00Z'))
-        vi.spyOn(console, 'log').mockImplementation(() => undefined)
         vi.spyOn(process, 'on').mockImplementation(() => process)
 
         store.clear()
@@ -57,7 +54,6 @@ describe('startService', () => {
         )
         client.isOpen = true
 
-        fetchMock.post(NTFY_URL, 200)
         startService('* * * * *', getSightings)
     })
 

@@ -3,8 +3,6 @@ import { setTimeout as sleep } from 'timers/promises'
 
 import { eBirdSightings, goingBirdingSightings } from '../sources'
 
-vi.mock('timers/promises', () => ({ setTimeout: vi.fn() }))
-
 const URLS = ['https://one.example.com/', 'https://two.example.com/']
 
 const newsPage = (species: string) =>

@@ -14,10 +14,6 @@ const daylightCases = [
 ]
 
 describe('isDaylightHours', () => {
-    beforeEach(() => {
-        vi.useFakeTimers()
-    })
-
     it.each(daylightCases)(
         'should return $expected if Redis has cached values and is $label',
         async ({ now, expected }) => {
@@ -76,10 +72,6 @@ describe('isDaylightHours', () => {
 })
 
 describe('isTopOfHour', () => {
-    beforeEach(() => {
-        vi.useFakeTimers()
-    })
-
     it.each([
         ['09:00:00', true],
         ['09:04:59', true],

@@ -8,10 +8,6 @@ const load = async () => {
 }
 
 describe('redis', () => {
-    afterEach(() => {
-        vi.unstubAllEnvs()
-    })
-
     it.each([
         ['redis://example:1234', 'redis://example:1234'],
         ['', 'redis://localhost:6379']
@@ -25,14 +21,12 @@ describe('redis', () => {
     })
 
     it('should log client errors', async () => {
-        const log = vi.spyOn(console, 'log').mockImplementation(() => undefined)
-
         await load()
         const [event, handler] = mockRedisClient.on.mock.calls[0] ?? []
-        handler('boom')
+        handler?.('boom')
 
         expect(event).toBe('error')
-        expect(log).toHaveBeenCalledWith('Redis Client Error', 'boom')
+        expect(console.log).toHaveBeenCalledWith('Redis Client Error', 'boom')
     })
 
     it('should connect the client', async () => {
