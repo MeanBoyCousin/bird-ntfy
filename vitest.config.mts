@@ -7,7 +7,7 @@ export default defineConfig({
         },
         coverage: {
             include: ['**/*.ts'],
-            exclude: ['__mock__/fixtures.ts']
+            exclude: ['__mock__/fixtures.ts', 'sand.ts', 'topics/**']
         },
         globals: true,
         setupFiles: ['./vitest.setup.ts']

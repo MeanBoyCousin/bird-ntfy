@@ -1,6 +1,7 @@
 import fetchMock from '@fetch-mock/vitest'
 
 import { mockBirdData } from '../../__mock__/fixtures'
+import { mockRedisClient } from '../../vitest.setup'
 import { sendBirdNotification } from '../ntfy'
 
 const [bird] = mockBirdData
@@ -35,9 +36,10 @@ describe('sendBirdNotification', () => {
     })
 
     it('should not add a suffix when there are no coordinates', async () => {
-        await sendBirdNotification(bird)
+        await sendBirdNotification({ ...bird, notes: '' })
 
         expect(sentMessage()).toContain(`${seen}.`)
+        expect(sentMessage()).not.toContain('Notes:')
         expect(
             fetchMock.callHistory.calls('begin:https://router.project-osrm.org')
         ).toHaveLength(0)
@@ -49,5 +51,36 @@ describe('sendBirdNotification', () => {
         await sendBirdNotification({ ...bird, lat: 50.8, lon: -1.2 })
 
         expect(sentMessage()).toContain(`${seen}.`)
+    })
+
+    it('should mark rare birds as high priority and include notes', async () => {
+        await sendBirdNotification({
+            ...bird,
+            notes: 'ad male',
+            time: '',
+            topic: 'rare-birding'
+        })
+
+        expect(sentMessage()).toContain(`${bird.date} | RARE`)
+        expect(sentMessage()).toContain('Notes: ad male')
+        expect(fetchMock.callHistory.lastCall()?.options.headers).toMatchObject(
+            {
+                priority: '5'
+            }
+        )
+    })
+
+    it('should log and not cache if sending fails', async () => {
+        const error = new Error('Network down')
+        fetchMock.removeRoutes()
+        fetchMock.post('begin:https://ntfy.sh', { throws: error })
+
+        await sendBirdNotification(bird)
+
+        expect(console.error).toHaveBeenCalledWith(
+            'Failed to send bird notification',
+            error
+        )
+        expect(mockRedisClient.set).not.toHaveBeenCalled()
     })
 })

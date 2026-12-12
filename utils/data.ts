@@ -78,11 +78,11 @@ export const parseHTML = async ([url, html]: [string, string]) => {
         return dataMap
     }
 
-    for (let index = 0; index < rows.length; index++) {
+    for (const [index, row] of rows.entries()) {
         if (index % 2) continue
 
         const [dateCell, speciesCell, siteCell, countCell, observerCell] =
-            rows[index]?.childNodes ?? []
+            row.childNodes
         const [timeCell, notesCell] = rows[index + 1]?.childNodes ?? []
 
         if (
