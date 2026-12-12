@@ -17,7 +17,9 @@ export const isDaylightHours = async () => {
 
         const res = await fetch(HOME_SUNRISE_SUNSET_URL)
         if (!res.ok) {
-            return false
+            throw new Error(
+                `HTTP ${res.status} for ${HOME_SUNRISE_SUNSET_URL.split('?')[0]}`
+            )
         }
 
         const { civil_twilight_begin, last_light } =

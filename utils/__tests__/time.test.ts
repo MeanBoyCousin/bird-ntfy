@@ -40,7 +40,7 @@ describe('isDaylightHours', () => {
         expect(fetchMock.callHistory.calls()).toHaveLength(1)
     })
 
-    it('should return false without caching on an HTTP error', async () => {
+    it('should log and return false without caching on an HTTP error', async () => {
         // A valid body, so only the status can cause the rejection.
         fetchMock.getOnce(HOME_SUNRISE_SUNSET_URL, {
             status: 500,
@@ -50,6 +50,10 @@ describe('isDaylightHours', () => {
 
         expect(await isDaylightHours()).toBe(false)
         expect(mockRedisClient.set).not.toHaveBeenCalled()
+        expect(console.error).toHaveBeenCalledWith(
+            'Failed to fetch daytime data',
+            new Error('HTTP 500 for https://api.sunrise-sunset.org/v2')
+        )
     })
 
     it.each(['Redis', 'fetch'])(
