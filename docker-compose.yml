@@ -4,8 +4,8 @@ x-env: &env
     TZ: Europe/London
 
 x-app: &app
-    build: .
     image: bird-ntfy:latest
+    pull_policy: never
     restart: unless-stopped
     depends_on:
         redis:
@@ -16,6 +16,7 @@ x-app: &app
 services:
     e-bird-hants:
         <<: *app
+        build: .
         command: ['node', 'dist/topics/e-bird-hants.js']
         environment:
             <<: *env
