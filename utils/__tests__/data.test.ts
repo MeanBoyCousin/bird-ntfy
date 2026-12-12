@@ -26,7 +26,7 @@ vi.mock('fs', async importOriginal => {
 const NEWS_URL = 'https://example.com/hants/birdnews.aspx?date_search=0'
 const SITE_URL = 'begin:https://example.com/hants/site.aspx'
 
-// The live site has no whitespace between tags, and the parser relies on that.
+// The live site has no whitespace between tags.
 const minify = (html: string) => html.replace(/>\s+</g, '><').trim()
 
 const row = ({ site = 'Test Site', notes = '', href = '' } = {}) => {
@@ -86,26 +86,32 @@ describe('parseHTML', () => {
         }
     )
 
-    it('should parse every complete row of a bird news page', async () => {
-        fetchMock.get(SITE_URL, '<a id="GridRefLink">SU1509</a>')
+    it.each([
+        ['indented', mockBirdNewsHTML],
+        ['minified', minify(mockBirdNewsHTML)]
+    ])(
+        'should parse every complete row of a page that is %s',
+        async (_, html) => {
+            fetchMock.get(SITE_URL, '<a id="GridRefLink">SU1509</a>')
 
-        const birds = await parseHTML([NEWS_URL, minify(mockBirdNewsHTML)])
+            const birds = await parseHTML([NEWS_URL, html])
 
-        // The fixture has one row with missing cells and one with no notes row.
-        expect(birds).toHaveLength(
-            (mockBirdNewsHTML.match(/<td>28\/11\/26/g)?.length ?? 0) - 2
-        )
-        expect(birds[0]).toMatchObject({
-            count: '2',
-            date: '28/11/26',
-            species: 'Marsh Harrier',
-            siteName: 'Blashford Lakes - Ibsley Water',
-            observer: 'A Lark',
-            time: '15:30',
-            topic: 'test-topic'
-        })
-        expect(birds.map(bird => bird.species)).not.toContain('Hawfinch')
-    })
+            // The fixture has one row with missing cells and one with no notes row.
+            expect(birds).toHaveLength(
+                (mockBirdNewsHTML.match(/<td>28\/11\/26/g)?.length ?? 0) - 2
+            )
+            expect(birds[0]).toMatchObject({
+                count: '2',
+                date: '28/11/26',
+                species: 'Marsh Harrier',
+                siteName: 'Blashford Lakes - Ibsley Water',
+                observer: 'A Lark',
+                time: '15:30',
+                topic: 'test-topic'
+            })
+            expect(birds.map(bird => bird.species)).not.toContain('Hawfinch')
+        }
+    )
 
     it('should skip a trailing row with no notes row', async () => {
         const [first] = row().split('</tr>')

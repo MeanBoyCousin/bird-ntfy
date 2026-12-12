@@ -67,7 +67,7 @@ export const parseHTML = async ([url, html]: [string, string]) => {
     if (!html) return []
 
     const dataMap: BirdData[] = []
-    const rows = parse(html).querySelector('tbody')?.childNodes
+    const rows = parse(html).querySelector('tbody')?.children
 
     if (!rows?.length) {
         return dataMap
@@ -77,8 +77,8 @@ export const parseHTML = async ([url, html]: [string, string]) => {
         if (index % 2) continue
 
         const [dateCell, speciesCell, siteCell, countCell, observerCell] =
-            row.childNodes
-        const [timeCell, notesCell] = rows[index + 1]?.childNodes ?? []
+            row.children
+        const [timeCell, notesCell] = rows[index + 1]?.children ?? []
 
         if (
             !(
