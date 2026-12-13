@@ -1,6 +1,6 @@
 import { setTimeout as sleep } from 'timers/promises'
 
-import type { EBirdObservationEntry } from '../types'
+import type { BirdData, EBirdObservationEntry } from '../types'
 import {
     eBirdObservationEntryToBirdData,
     fetchHTML,
@@ -19,11 +19,13 @@ export const eBirdSightings = async (urls: string[]) => {
 }
 
 export const goingBirdingSightings = async (urls: string[]) => {
-    const pages: Awaited<ReturnType<typeof fetchHTML>>[] = []
+    const sightings: BirdData[] = []
+
+    // One page at a time, including its site lookups, to avoid rate limiting.
     for (const url of urls) {
         await sleep(2_500)
-        pages.push(await fetchHTML(url))
+        sightings.push(...(await parseHTML(await fetchHTML(url))))
     }
 
-    return (await Promise.all(pages.map(page => parseHTML(page)))).flat()
+    return sightings
 }
