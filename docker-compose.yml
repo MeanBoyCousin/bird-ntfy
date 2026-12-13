@@ -3,7 +3,14 @@ x-env: &env
     REDIS_URL: redis://redis:6379
     TZ: Europe/London
 
+x-logging: &logging
+    driver: json-file
+    options:
+        max-size: 10m
+        max-file: '3'
+
 x-app: &app
+    logging: *logging
     image: bird-ntfy:latest
     pull_policy: never
     restart: unless-stopped
@@ -40,6 +47,7 @@ services:
     redis:
         image: redis:7-alpine
         restart: unless-stopped
+        logging: *logging
         command: ['redis-server', '--appendonly', 'yes', '--loglevel', 'warning']
         volumes:
             - redis-data:/data
@@ -52,11 +60,23 @@ services:
     frontail:
         image: hbenali/frontail:latest
         restart: unless-stopped
+        logging: *logging
         command: ['-n', '200', '-l', '5000', '-D', '/logs']
         ports:
             - '9001:9001'
         volumes:
             - observation-logs:/logs:ro
+
+    log-cleanup:
+        image: redis:7-alpine
+        restart: unless-stopped
+        logging: *logging
+        init: true
+        entrypoint: ['sh', '-c']
+        command:
+            ['while true; do find /logs -name "*.ndjson" -mtime +30 -delete; sleep 86400; done']
+        volumes:
+            - observation-logs:/logs
 
 volumes:
     observation-logs:
