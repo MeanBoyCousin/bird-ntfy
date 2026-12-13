@@ -24,7 +24,7 @@ WORKDIR /app
 COPY package.json ./
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
-COPY ebird_world_life_list.csv ./
+COPY ebird_world_life_list.csv ebird_exotic_escapees.csv ./
 RUN mkdir -p /logs && chown node:node /logs
 
 ENV NODE_ENV=production

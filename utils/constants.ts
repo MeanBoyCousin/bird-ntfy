@@ -41,6 +41,8 @@ export const DAYTIME_REDIS_KEYS = {
 } as const
 
 export const LIFE_LIST_FILE = './ebird_world_life_list.csv'
+// Maintained by hand: the eBird life list download omits "Exotic: Escapee" birds.
+export const ESCAPEE_LIST_FILE = './ebird_exotic_escapees.csv'
 
 export const ERROR_NTFY_TOPIC = 'error-birding'
 

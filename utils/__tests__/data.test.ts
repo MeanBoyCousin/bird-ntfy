@@ -5,6 +5,7 @@ import { appendFile } from 'fs/promises'
 import { mockBirdData, mockBirdNewsHTML } from '../../__mock__/fixtures'
 import type { BirdData, EBirdObservationEntry } from '../../types'
 import { mockRedisClient } from '../../vitest.setup'
+import { ESCAPEE_LIST_FILE } from '../constants'
 import {
     eBirdObservationEntryToBirdData,
     fetchHTML,
@@ -310,6 +311,18 @@ describe('filterDataMap', () => {
                     speciesScientific: ' Mergellus albellus '
                 })
             ])
+        ).toEqual([])
+    })
+
+    it('should filter a bird on the escapee list', async () => {
+        vi.mocked(readFileSync).mockImplementation(file =>
+            file === ESCAPEE_LIST_FILE
+                ? 'Common Name,Scientific Name\nScarlet Ibis,Eudocimus ruber\n'
+                : lifeList
+        )
+
+        expect(
+            await filterDataMap([bird({ species: 'Scarlet Ibis' })])
         ).toEqual([])
     })
 

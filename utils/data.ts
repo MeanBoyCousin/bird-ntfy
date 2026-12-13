@@ -9,7 +9,11 @@ import type {
     EBirdObservationEntry,
     ObservationLogEntry
 } from '../types'
-import { KNOWN_NAME_MATCH_MAP, LIFE_LIST_FILE } from './constants'
+import {
+    ESCAPEE_LIST_FILE,
+    KNOWN_NAME_MATCH_MAP,
+    LIFE_LIST_FILE
+} from './constants'
 import { ENV } from './env'
 import { logObservations } from './logging'
 import { gridRefToLatLon, toGoogleMapsLink } from './maps'
@@ -163,15 +167,15 @@ export const parseHTML = async ([url, html]: [string, string]) => {
 }
 
 export const filterDataMap = async (dataMap: BirdData[]) => {
-    // Parse out life list CSV to common name set.
-    const { data } = Papa.parse<EBirdLifeListRow>(
-        readFileSync(LIFE_LIST_FILE, 'utf8'),
-        {
-            header: true,
-            skipEmptyLines: true
-        }
+    // Parse out life list and escapee CSVs to common/scientific names.
+    const rows = [LIFE_LIST_FILE, ESCAPEE_LIST_FILE].flatMap(
+        file =>
+            Papa.parse<EBirdLifeListRow>(readFileSync(file, 'utf8'), {
+                header: true,
+                skipEmptyLines: true
+            }).data
     )
-    const birdsToIgnore = data.map(row => ({
+    const birdsToIgnore = rows.map(row => ({
         common: row['Common Name'].trim().toLowerCase(),
         scientific: row['Scientific Name'].trim().toLowerCase()
     }))

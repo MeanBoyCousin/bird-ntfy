@@ -1,6 +1,6 @@
 {
     "name": "bird-ntfy",
-    "version": "0.11.5+26112026",
+    "version": "0.12.0+05122026",
     "main": "index.js",
     "license": "MIT",
     "scripts": {
