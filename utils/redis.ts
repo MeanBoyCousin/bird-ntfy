@@ -112,8 +112,8 @@ class Redis {
         )
     }
 
-    async shouldLog(data: BirdData) {
-        const key = this.buildLogKey(data)
+    // True only the first time a key is seen within its TTL.
+    private async isFirstSeen(key: string, ttl: number) {
         const isLogged = Boolean(await this.client.exists(key))
 
         if (isLogged) {
@@ -121,10 +121,18 @@ class Redis {
         }
 
         await this.client.set(key, '1', {
-            expiration: { type: 'EX', value: this.birdTTL }
+            expiration: { type: 'EX', value: ttl }
         })
 
         return true
+    }
+
+    async shouldLog(data: BirdData) {
+        return this.isFirstSeen(this.buildLogKey(data), this.birdTTL)
+    }
+
+    async shouldReportLayout(url: string) {
+        return this.isFirstSeen(`layout:${url}`, 60 * 60 * 24)
     }
 }
 

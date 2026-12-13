@@ -120,6 +120,37 @@ describe('parseHTML', () => {
         expect(await parseRows(`${first}</tr>`)).toEqual([])
     })
 
+    const oddPage = table(row(), '<tr><td>28/11/26</td></tr>')
+
+    it('should report a row that is not part of a sighting', async () => {
+        expect(await parseHTML([NEWS_URL, oddPage])).toHaveLength(1)
+        expect(mockRedisClient.set).toHaveBeenCalledWith(
+            `layout:${NEWS_URL}`,
+            '1',
+            { expiration: { type: 'EX', value: 86_400 } }
+        )
+        expect(console.error).toHaveBeenCalledWith(
+            'Unexpected goingbirding table layout',
+            new Error(
+                `${NEWS_URL} had 3 rows but 1 sightings. Cells per row: 5, 2, 1`
+            )
+        )
+    })
+
+    it('should only report a layout once a day', async () => {
+        mockRedisClient.exists.mockResolvedValueOnce(1)
+
+        await parseHTML([NEWS_URL, oddPage])
+
+        expect(console.error).not.toHaveBeenCalled()
+    })
+
+    it('should not report a page of complete sightings', async () => {
+        await parseRows(row(), row())
+
+        expect(console.error).not.toHaveBeenCalled()
+    })
+
     const cells = (count: number) => '<td>07:00</td>'.repeat(count)
 
     it.each([

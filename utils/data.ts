@@ -165,6 +165,21 @@ export const parseHTML = async ([url, html]: [string, string]) => {
         dataMap.push(birdData)
     }
 
+    // Every row should be part of a sighting, so leftovers mean the layout changed.
+    if (
+        rows.length !== dataMap.length * 2 &&
+        (await redis.shouldReportLayout(url))
+    ) {
+        const cellCounts = new Set(rows.map(row => row.children.length))
+
+        await logError(
+            'Unexpected goingbirding table layout',
+            new Error(
+                `${url} had ${rows.length} rows but ${dataMap.length} sightings. Cells per row: ${[...cellCounts].join(', ')}`
+            )
+        )
+    }
+
     return dataMap
 }
 
