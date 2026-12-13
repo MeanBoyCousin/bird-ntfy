@@ -3,6 +3,7 @@
     "testRunner": "vitest",
     "mutate": ["utils/*.ts", "!utils/constants.ts"],
     "ignoreStatic": true,
+    "thresholds": { "high": 100, "low": 100, "break": 100 },
     "ignorePatterns": [
         ".env",
         "coverage",
