@@ -7,7 +7,7 @@ import { sendNotification } from './ntfy'
 import { redis } from './redis'
 
 export const getVersion = () => {
-    const packageFile = readFileSync('./package.json', 'utf8')
+    const packageFile = String(readFileSync('./package.json'))
 
     return `v${JSON.parse(packageFile).version}`
 }

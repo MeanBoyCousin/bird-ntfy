@@ -37,6 +37,16 @@ describe('redis', () => {
         expect(mockRedisClient.connect).toHaveBeenCalled()
     })
 
+    it('should flag a sighting as logged under a space-free key', async () => {
+        await (await load()).shouldLog(mockBirdData[0] as BirdData)
+
+        expect(mockRedisClient.set).toHaveBeenCalledWith(
+            'log:test:21/10/26-Blashford-Lakes---Ibsley-Water-Goldeneye-H-Tern',
+            '1',
+            expect.anything()
+        )
+    })
+
     it.each(['setBird', 'shouldLog'] as const)(
         'should expire %s keys after 2 days',
         async method => {

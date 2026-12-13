@@ -1,6 +1,6 @@
 import dayjs from 'dayjs'
 import { readFileSync } from 'fs'
-import { parse } from 'node-html-parser'
+import { type HTMLElement, parse } from 'node-html-parser'
 import Papa from 'papaparse'
 
 import type {
@@ -67,9 +67,22 @@ const setCoords = (birdData: BirdData, gridRef: string) => {
     }
 }
 
-export const parseHTML = async ([url, html]: [string, string]) => {
-    if (!html) return []
+type DataCells = [
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+    HTMLElement
+]
+type NotesCells = [HTMLElement, HTMLElement]
 
+const isDataRow = (cells: HTMLElement[]): cells is DataCells =>
+    cells.length === 5
+
+const isNotesRow = (cells?: HTMLElement[]): cells is NotesCells =>
+    cells?.length === 2
+
+export const parseHTML = async ([url, html]: [string, string]) => {
     const dataMap: BirdData[] = []
     const rows = parse(html).querySelector('tbody')?.children
 
@@ -78,25 +91,14 @@ export const parseHTML = async ([url, html]: [string, string]) => {
     }
 
     for (const [index, row] of rows.entries()) {
-        if (index % 2) continue
+        const cells = row.children
+        const nextCells = rows[index + 1]?.children
 
-        const [dateCell, speciesCell, siteCell, countCell, observerCell] =
-            row.children
-        const [timeCell, notesCell] = rows[index + 1]?.children ?? []
+        // Each sighting is a data row followed by a notes row.
+        if (!(isDataRow(cells) && isNotesRow(nextCells))) continue
 
-        if (
-            !(
-                dateCell &&
-                speciesCell &&
-                siteCell &&
-                countCell &&
-                observerCell &&
-                timeCell &&
-                notesCell
-            )
-        ) {
-            continue
-        }
+        const [dateCell, speciesCell, siteCell, countCell, observerCell] = cells
+        const [timeCell, notesCell] = nextCells
 
         const notes = notesCell.text.trim()
         const notesGridRef = notes.match(/\b[a-zA-Z]{2}\d{4,}\b/)?.[0]

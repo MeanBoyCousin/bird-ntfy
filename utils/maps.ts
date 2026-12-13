@@ -50,11 +50,7 @@ const toSearchLink = (siteName: string) => {
 
 export const toGoogleMapsLink = async (
     siteName: string,
-    opts: { gridRef?: string; lat?: number; lon?: number } = {
-        gridRef: '',
-        lat: 0,
-        lon: 0
-    }
+    opts: { gridRef?: string; lat?: number; lon?: number } = {}
 ) => {
     if (opts.lat && opts.lon) {
         return toCoordsLink(opts.lat, opts.lon)

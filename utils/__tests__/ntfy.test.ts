@@ -62,6 +62,19 @@ describe('sendBirdNotification', () => {
         ).toHaveLength(0)
     })
 
+    it.each([{ lat: 50.8 }, { lon: -1.2 }])(
+        'should not route with only one coordinate: %j',
+        async coords => {
+            await sendBirdNotification({ ...bird, ...coords })
+
+            expect(
+                fetchMock.callHistory.calls(
+                    'begin:https://router.project-osrm.org'
+                )
+            ).toHaveLength(0)
+        }
+    )
+
     it('should not add a suffix when routing fails', async () => {
         fetchMock.get('begin:https://router.project-osrm.org', 500)
 

@@ -76,7 +76,7 @@ class Redis {
     async getDriveMinutes(lat: number, lon: number) {
         const value = await this.client.get(this.buildDriveKey(lat, lon))
 
-        return value === null ? null : Number(value)
+        return value === null ? undefined : Number(value)
     }
 
     async setDriveMinutes(lat: number, lon: number, minutes: number) {

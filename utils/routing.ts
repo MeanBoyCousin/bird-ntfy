@@ -44,7 +44,7 @@ export const driveMinutes = async (lat: number, lon: number) => {
     try {
         const cached = await redis.getDriveMinutes(lat, lon)
 
-        if (cached !== null && Number.isFinite(cached)) {
+        if (Number.isFinite(cached)) {
             return cached
         }
     } catch (error) {

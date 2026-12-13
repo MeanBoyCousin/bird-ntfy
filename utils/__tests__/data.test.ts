@@ -129,7 +129,8 @@ describe('parseHTML', () => {
         [3, 2],
         [4, 2],
         [5, 0],
-        [5, 1]
+        [5, 1],
+        [5, 5]
     ])('should skip a row with %i cells and %i notes cells', async (a, b) => {
         const html = `<tr>${cells(a)}</tr><tr>${cells(b)}</tr>`
 
@@ -204,6 +205,9 @@ describe('parseHTML', () => {
             'https://example.com/hants/site.aspx?site_id=1'
         )
         expect(mockRedisClient.set).toHaveBeenCalledWith('site:1', 'SU4904')
+        expect(console.log).toHaveBeenCalledWith(
+            'Fetching grid ref for site: "https://example.com/hants/site.aspx?site_id=1"'
+        )
         expect(bird?.mapLink).toContain('/maps/place/')
         expect(bird?.lat).toBeDefined()
     })

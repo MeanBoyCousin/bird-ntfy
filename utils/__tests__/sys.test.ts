@@ -80,6 +80,7 @@ describe('shutdown', () => {
     it('should allow safe exit', () => {
         shutdown()
 
+        expect(console.log).toHaveBeenCalledWith('Shutting down...')
         expect(mockRedisClient.destroy).toHaveBeenCalled()
         expect(vi.mocked(process.exit)).toHaveBeenCalledWith(0)
     })

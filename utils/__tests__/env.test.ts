@@ -15,5 +15,6 @@ describe('ENV', () => {
 
         expect(ENV.LOG_DIR).toBe(join(process.cwd(), 'logs'))
         expect(ENV.TOPIC).toBe('dev-birding')
+        expect((await import('dotenv')).config).toHaveBeenCalled()
     })
 })

@@ -5,6 +5,7 @@ import type { BirdData } from '../../types'
 import { mockRedisClient } from '../../vitest.setup'
 import { redis } from '../redis'
 import { startService } from '../service'
+import { getVersion, shutdown } from '../sys'
 
 const schedule = vi.hoisted(() => ({ tick: () => Promise.resolve() }))
 
@@ -57,11 +58,33 @@ describe('startService', () => {
         startService('* * * * *', getSightings)
     })
 
+    it('should log the version and topic on startup', () => {
+        expect(vi.mocked(console.log).mock.calls).toEqual([
+            [getVersion()],
+            ['Topic: "test-topic"'],
+            ['Service started!']
+        ])
+    })
+
     it('should notify each sighting once across polls', async () => {
         await schedule.tick()
         await schedule.tick()
 
         expect(notifications()).toEqual(['Dodo spotted!', 'Great Auk spotted!'])
+        expect(console.log).toHaveBeenCalledWith(
+            expect.stringMatching(
+                /^\nChecking for new sightings\.\.\. \[\d{2}:\d{2}:\d{2}\]$/
+            )
+        )
+        expect(console.log).toHaveBeenCalledWith(
+            'Found 2 new sightings. Sending notifications...'
+        )
+        expect(console.log).toHaveBeenCalledWith('No new sightings.')
+        expect(mockRedisClient.connect).not.toHaveBeenCalled()
+    })
+
+    it.each(['SIGTERM', 'SIGINT'])('should shut down on %s', signal => {
+        expect(process.on).toHaveBeenCalledWith(signal, shutdown)
     })
 
     it.each([
@@ -73,6 +96,15 @@ describe('startService', () => {
         await schedule.tick()
 
         expect(getSightings).toHaveBeenCalledTimes(polls)
+        expect(
+            vi
+                .mocked(console.log)
+                .mock.calls.filter(
+                    ([message]) =>
+                        message ===
+                        'Outside of daylight hours, slow polling in effect.'
+                )
+        ).toHaveLength(1 - polls)
     })
 
     it('should reconnect to Redis if the connection is closed', async () => {

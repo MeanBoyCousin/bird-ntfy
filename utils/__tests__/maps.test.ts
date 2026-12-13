@@ -128,7 +128,8 @@ describe('toGoogleMapsLink', () => {
     })
 
     it('should still resolve the gridRef if reading from Redis throws', async () => {
-        mockRedisClient.get.mockRejectedValueOnce(new Error('Redis down'))
+        const error = new Error('Redis down')
+        mockRedisClient.get.mockRejectedValueOnce(error)
 
         expect(
             await toGoogleMapsLink(mockSites[0].siteName, {
@@ -136,6 +137,10 @@ describe('toGoogleMapsLink', () => {
             })
         ).toBe(
             'https://www.google.com/maps/place/51.56014266748861,-1.0636792704463005/@51.56014266748861,-1.0636792704463005,12z'
+        )
+        expect(console.error).toHaveBeenCalledWith(
+            `Failed to get maps link from Redis for grid ref "${mockSites[0].gridRef}"`,
+            error
         )
     })
 
