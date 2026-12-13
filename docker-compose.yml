@@ -48,7 +48,8 @@ services:
         image: redis:7-alpine
         restart: unless-stopped
         logging: *logging
-        command: ['redis-server', '--appendonly', 'yes', '--loglevel', 'warning']
+        command:
+            ['redis-server', '--appendonly', 'yes', '--loglevel', 'warning']
         volumes:
             - redis-data:/data
         healthcheck:
@@ -74,7 +75,9 @@ services:
         init: true
         entrypoint: ['sh', '-c']
         command:
-            ['while true; do find /logs -name "*.ndjson" -mtime +30 -delete; sleep 86400; done']
+            [
+                'while true; do find /logs -name "*.ndjson" -mtime +30 -delete; sleep 86400; done',
+            ]
         volumes:
             - observation-logs:/logs
 
