@@ -50,5 +50,4 @@ interface PassedObservationLogEntry {
 }
 
 export type ObservationLogEntry =
-    | FilteredObservationLogEntry
-    | PassedObservationLogEntry
+    FilteredObservationLogEntry | PassedObservationLogEntry

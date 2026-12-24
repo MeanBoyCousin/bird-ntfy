@@ -1,6 +1,6 @@
 {
     "name": "bird-ntfy",
-    "version": "1.0.1+23122026",
+    "version": "1.0.2+23122026",
     "main": "index.js",
     "license": "MIT",
     "scripts": {
@@ -17,27 +17,27 @@
     },
     "dependencies": {
         "@mapbox/geo-viewport": "^0.5.0",
-        "croner": "^10.0.1",
+        "croner": "^11.2.0",
         "dayjs": "^1.11.23",
         "dedent": "^1.7.2",
         "dotenv": "^18.0.10",
         "geodesy": "^2.4.0",
-        "node-html-parser": "^9.0.4",
+        "node-html-parser": "^9.0.23",
         "papaparse": "^5.7.2",
-        "redis": "^6.3.0"
+        "redis": "^6.4.0"
     },
     "devDependencies": {
-        "@biomejs/biome": "2.6.9",
+        "@biomejs/biome": "2.6.12",
         "@fetch-mock/vitest": "^0.2.18",
-        "@stryker-mutator/core": "^10.1.1",
-        "@stryker-mutator/vitest-runner": "^10.1.1",
+        "@stryker-mutator/core": "^10.2.0",
+        "@stryker-mutator/vitest-runner": "^10.2.0",
         "@types/geodesy": "^2.4.0",
         "@types/mapbox__geo-viewport": "^0.5.3",
-        "@types/node": "^26.6.4",
-        "@types/papaparse": "^5.5.2",
-        "@vitest/coverage-v8": "^5.0.5",
-        "tsx": "^4.23.15",
-        "typescript": "^5.7.3",
-        "vitest": "^5.0.5"
+        "@types/node": "^26.6.12",
+        "@types/papaparse": "^5.5.3",
+        "@vitest/coverage-v8": "^5.1.2",
+        "tsx": "^4.23.16",
+        "typescript": "^7.1.2",
+        "vitest": "^5.1.2"
     }
 }
