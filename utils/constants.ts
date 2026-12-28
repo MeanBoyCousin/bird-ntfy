@@ -12,12 +12,8 @@ export const GOING_BIRDING_RARE_URLS = [
     'https://www.goingbirding.co.uk/bucks/birdnews.aspx',
     'https://www.goingbirding.co.uk/hants/birdnews.aspx',
     'https://www.goingbirding.co.uk/oxon/birdnews.aspx',
-    'https://www.goingbirding.co.uk/cornwall/birdnews.aspx',
     'https://www.goingbirding.co.uk/cumbria/birdnews.aspx',
-    'https://www.goingbirding.co.uk/london/birdnews.aspx',
-    'https://www.goingbirding.co.uk/scilly/birdnews.aspx',
-    'https://www.goingbirding.co.uk/isleofwight/birdnews.aspx',
-    'https://www.goingbirding.co.uk/surrey/birdnews.aspx'
+    'https://www.goingbirding.co.uk/isleofwight/birdnews.aspx'
 ].map(url => `${url}?date_search=1&status_id=2`)
 // date_search=8&status_id=2&date=2026-9-29 <-- Useful for testing.
 
