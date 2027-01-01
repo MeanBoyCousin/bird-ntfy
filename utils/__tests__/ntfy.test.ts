@@ -83,22 +83,25 @@ describe('sendBirdNotification', () => {
         expect(sentMessage()).toContain(`${seen}.`)
     })
 
-    it('should mark rare birds as high priority and include notes', async () => {
-        await sendBirdNotification({
-            ...bird,
-            notes: 'ad male',
-            time: '',
-            topic: 'rare-birding'
-        })
+    it.each(['rare-birding', 'e-bird-rare'])(
+        'should mark %s birds as high priority and include notes',
+        async topic => {
+            await sendBirdNotification({
+                ...bird,
+                notes: 'ad male',
+                time: '',
+                topic
+            })
 
-        expect(sentMessage()).toContain(`${bird.date} | RARE`)
-        expect(sentMessage()).toContain('Notes: ad male')
-        expect(fetchMock.callHistory.lastCall()?.options.headers).toMatchObject(
-            {
+            expect(sentMessage()).toContain(`${bird.date} | RARE`)
+            expect(sentMessage()).toContain('Notes: ad male')
+            expect(
+                fetchMock.callHistory.lastCall()?.options.headers
+            ).toMatchObject({
                 priority: '5'
-            }
-        )
-    })
+            })
+        }
+    )
 
     it('should log and not cache if sending fails', async () => {
         const error = new Error('Network down')

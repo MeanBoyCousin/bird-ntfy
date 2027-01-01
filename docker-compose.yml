@@ -38,6 +38,14 @@ services:
             E_BIRD_API_KEY: ${E_BIRD_API_KEY}
             TOPIC: e-bird-wilts
 
+    e-bird-rare:
+        <<: *app
+        command: ['node', 'dist/topics/e-bird-rare.js']
+        environment:
+            <<: *env
+            E_BIRD_API_KEY: ${E_BIRD_API_KEY}
+            TOPIC: e-bird-rare
+
     hants-birding:
         <<: *app
         command: ['node', 'dist/topics/hants-birding.js']

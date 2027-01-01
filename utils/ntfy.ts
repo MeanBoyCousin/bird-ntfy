@@ -29,7 +29,7 @@ export const sendNotification = async (
 
 export const sendBirdNotification = async (data: BirdData) => {
     const dateTime = data.time ? `${data.date} | ${data.time}` : `${data.date}`
-    const isRare = data.topic === 'rare-birding'
+    const isRare = ['rare-birding', 'e-bird-rare'].includes(data.topic)
     const minutes =
         data.lat !== undefined && data.lon !== undefined
             ? await driveMinutes(data.lat, data.lon)

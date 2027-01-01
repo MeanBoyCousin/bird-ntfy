@@ -28,6 +28,7 @@ export interface EBirdObservationEntry {
     lat: number
     lng: number
     subId: string
+    subnational2Code?: string
 }
 
 export interface SunriseSunsetResponse {

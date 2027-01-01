@@ -54,6 +54,17 @@ describe('eBirdSightings', () => {
         ])
     })
 
+    it('should only keep observations from the given counties', async () => {
+        fetchMock.get(URLS[0] as string, [
+            { ...observation('Dodo'), subnational2Code: 'GB-ENG-DOR' },
+            { ...observation('Great Auk'), subnational2Code: 'GB-ENG-LND' }
+        ])
+
+        expect(
+            await eBirdSightings([URLS[0] as string], new Set(['GB-ENG-DOR']))
+        ).toMatchObject([{ species: 'Dodo' }])
+    })
+
     it('should drop an observation of a species already seen at that site that day', async () => {
         fetchMock.get(URLS[0] as string, [observation('Dodo')])
         fetchMock.get(URLS[1] as string, [

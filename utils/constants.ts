@@ -13,6 +13,25 @@ const eBirdUrls = (region: string) => {
 export const E_BIRD_OBS_HANTS_API_URL = eBirdUrls('GB-ENG-HAM')
 export const E_BIRD_OBS_WILTS_API_URL = eBirdUrls('GB-ENG-WIL')
 
+// eBird only takes one region per request, so fetch the whole UK and filter.
+export const E_BIRD_OBS_RARE_API_URL = [
+    `https://api.ebird.org/v2/data/obs/GB/recent/notable?${E_BIRD_QUERY_PARAMS}&detail=full`
+]
+export const E_BIRD_RARE_COUNTIES = new Set(
+    [
+        'BKM', // Buckinghamshire
+        'BRC', // Berkshire
+        'BST', // Bristol
+        'DOR', // Dorset
+        'GLS', // Gloucestershire
+        'IOW', // Isle of Wight
+        'OXF', // Oxfordshire
+        'SOM', // Somerset
+        'SRY', // Surrey
+        'WSX' // West Sussex
+    ].map(county => `GB-ENG-${county}`)
+)
+
 export const GOING_BIRDING_HANTS_URLS = [
     'https://www.goingbirding.co.uk/hants/birdnews.aspx?date_search=0'
 ]

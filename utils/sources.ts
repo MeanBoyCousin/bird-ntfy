@@ -8,10 +8,17 @@ import {
     parseHTML
 } from './data'
 
-export const eBirdSightings = async (urls: string[]) => {
+export const eBirdSightings = async (
+    urls: string[],
+    counties?: Set<string>
+) => {
     const entries = (
         await Promise.all(urls.map(fetchJSON<EBirdObservationEntry>))
-    ).flat()
+    )
+        .flat()
+        .filter(
+            entry => !counties || counties.has(String(entry.subnational2Code))
+        )
 
     const unique = [
         ...new Map(
