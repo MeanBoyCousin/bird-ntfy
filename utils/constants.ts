@@ -1,13 +1,17 @@
 import { ENV } from './env'
 
 const E_BIRD_QUERY_PARAMS = `key=${ENV.E_BIRD_API_KEY}&back=1&includeProvisional=true`
-const E_BIRD_HANTS_BASE_URL =
-    'https://api.ebird.org/v2/data/obs/GB-ENG-HAM/recent'
+const eBirdUrls = (region: string) => {
+    const base = `https://api.ebird.org/v2/data/obs/${region}/recent`
 
-export const E_BIRD_OBS_HANTS_API_URL = [
-    `${E_BIRD_HANTS_BASE_URL}?${E_BIRD_QUERY_PARAMS}`,
-    `${E_BIRD_HANTS_BASE_URL}/notable?${E_BIRD_QUERY_PARAMS}`
-]
+    return [
+        `${base}?${E_BIRD_QUERY_PARAMS}`,
+        `${base}/notable?${E_BIRD_QUERY_PARAMS}`
+    ]
+}
+
+export const E_BIRD_OBS_HANTS_API_URL = eBirdUrls('GB-ENG-HAM')
+export const E_BIRD_OBS_WILTS_API_URL = eBirdUrls('GB-ENG-WIL')
 
 export const GOING_BIRDING_HANTS_URLS = [
     'https://www.goingbirding.co.uk/hants/birdnews.aspx?date_search=0'
