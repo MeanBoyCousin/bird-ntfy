@@ -13,10 +13,12 @@ class Redis {
     private birdTTL = 60 * 60 * 24 * 2
 
     private buildBirdCacheKey(data: BirdData) {
-        return `${data.topic}:${data.date}-${data.siteName}-${data.species}-${data.observer}`.replaceAll(
-            ' ',
-            '-'
-        )
+        const key = `${data.topic}:${data.date}-${data.siteName}-${data.species}`
+        const observer = data.topic.startsWith('e-bird-')
+            ? ''
+            : `-${data.observer}`
+
+        return `${key}${observer}`.replaceAll(' ', '-')
     }
 
     private buildGridRefKey(siteId: string) {

@@ -54,13 +54,14 @@ describe('eBirdSightings', () => {
         ])
     })
 
-    it('should drop an observation returned by more than one URL', async () => {
+    it('should drop an observation of a species already seen at that site that day', async () => {
         fetchMock.get(URLS[0] as string, [observation('Dodo')])
         fetchMock.get(URLS[1] as string, [
-            observation('Dodo'),
-            { ...observation('Dodo'), subId: 'S2' }
+            { ...observation('Dodo'), subId: 'S2', obsDt: '2026-11-30 16:00' },
+            { ...observation('Dodo'), locName: 'Other Site' },
+            { ...observation('Dodo'), obsDt: '2026-12-01 07:00' }
         ])
 
-        expect(await eBirdSightings(URLS)).toHaveLength(2)
+        expect(await eBirdSightings(URLS)).toHaveLength(3)
     })
 })

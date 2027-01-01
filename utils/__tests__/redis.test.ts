@@ -47,6 +47,19 @@ describe('redis', () => {
         )
     })
 
+    it('should leave the observer out of eBird keys', async () => {
+        await (await load()).shouldLog({
+            ...(mockBirdData[0] as BirdData),
+            topic: 'e-bird-hants'
+        })
+
+        expect(mockRedisClient.set).toHaveBeenCalledWith(
+            'log:e-bird-hants:21/10/26-Blashford-Lakes---Ibsley-Water-Goldeneye',
+            '1',
+            expect.anything()
+        )
+    })
+
     it.each(['setBird', 'shouldLog'] as const)(
         'should expire %s keys after 2 days',
         async method => {

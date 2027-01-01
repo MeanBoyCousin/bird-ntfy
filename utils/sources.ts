@@ -15,7 +15,10 @@ export const eBirdSightings = async (urls: string[]) => {
 
     const unique = [
         ...new Map(
-            entries.map(entry => [`${entry.subId}:${entry.speciesCode}`, entry])
+            entries.map(entry => [
+                `${entry.obsDt.slice(0, 10)}:${entry.locName}:${entry.speciesCode}`,
+                entry
+            ])
         ).values()
     ]
 
