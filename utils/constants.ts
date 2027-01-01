@@ -1,7 +1,7 @@
 import { ENV } from './env'
 
 export const E_BIRD_OBS_HANTS_API_URL = [
-    `https://api.ebird.org/v2/data/obs/GB-ENG-HAM/recent?key=${ENV.E_BIRD_API_KEY}&back=1`
+    `https://api.ebird.org/v2/data/obs/GB-ENG-HAM/recent?key=${ENV.E_BIRD_API_KEY}&back=1&includeProvisional=true`
 ]
 
 export const GOING_BIRDING_HANTS_URLS = [
