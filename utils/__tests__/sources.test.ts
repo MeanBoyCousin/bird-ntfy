@@ -10,6 +10,8 @@ const newsPage = (species: string) =>
 
 const observation = (comName: string) => ({
     comName,
+    speciesCode: comName,
+    subId: 'S1',
     locName: 'Test Site',
     obsDt: '2026-11-30 07:00',
     lat: 50.8,
@@ -50,5 +52,15 @@ describe('eBirdSightings', () => {
             { species: 'Dodo' },
             { species: 'Great Auk' }
         ])
+    })
+
+    it('should drop an observation returned by more than one URL', async () => {
+        fetchMock.get(URLS[0] as string, [observation('Dodo')])
+        fetchMock.get(URLS[1] as string, [
+            observation('Dodo'),
+            { ...observation('Dodo'), subId: 'S2' }
+        ])
+
+        expect(await eBirdSightings(URLS)).toHaveLength(2)
     })
 })

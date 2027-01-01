@@ -13,8 +13,14 @@ export const eBirdSightings = async (urls: string[]) => {
         await Promise.all(urls.map(fetchJSON<EBirdObservationEntry>))
     ).flat()
 
+    const unique = [
+        ...new Map(
+            entries.map(entry => [`${entry.subId}:${entry.speciesCode}`, entry])
+        ).values()
+    ]
+
     return Promise.all(
-        entries.map(entry => eBirdObservationEntryToBirdData(entry))
+        unique.map(entry => eBirdObservationEntryToBirdData(entry))
     )
 }
 
